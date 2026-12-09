@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2] - 2026-12-09
+
+### 🐛 Perbaikan Mode `lite` (Tanpa Driver Database) & Pembaruan Benchmark
+- **Queue No-Op (`src/core/queue/mod.rs`, `src/core/application.rs`)**:
+  - Menambahkan varian `QueueBackend::Disabled` dan konstruktor `QueueManager::noop()`.
+  - Mengganti fallback `sqlx::AnyPool::connect("sqlite::memory:").await.unwrap()` di `Application::build()` saat `db_pool` bernilai `None` dengan `QueueManager::noop()` agar aplikasi `lite` tanpa driver SQLx tetap dapat berjalan tanpa panic.
+- **Benchmark `the-benchmarker/web-frameworks` (`benches/the-benchmarker/rust/pakem/`)**:
+  - Memperbarui dependensi ke `pakem` `1.5.2` dengan `default-features = false, features = ["lite", "multipart"]` dan `config.yaml` ke `version: 1.5`.
+
 ## [1.5.1] - 2026-12-09
 
 ### ⚡ Modularisasi Feature Flags (`lite`, `api`, `fullstack`) & Zero-Bloat Build

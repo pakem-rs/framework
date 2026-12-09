@@ -478,9 +478,7 @@ impl Application {
                         eprintln!("⚠️  [Pakem Queue] Koneksi Redis gagal: {}. Fallback ke Database.", e);
                         match db_pool.as_ref() {
                             Some(pool) => Arc::new(crate::core::queue::QueueManager::new_with_pool(pool.clone())),
-                            None => Arc::new(crate::core::queue::QueueManager::new(
-                                sqlx::AnyPool::connect("sqlite::memory:").await.unwrap(),
-                            )),
+                            None => Arc::new(crate::core::queue::QueueManager::noop()),
                         }
                     }
                 }
@@ -490,17 +488,13 @@ impl Application {
                 eprintln!("⚠️  [Pakem Queue] Feature 'redis' belum aktif. Fallback ke Database.");
                 match db_pool.as_ref() {
                     Some(pool) => Arc::new(crate::core::queue::QueueManager::new_with_pool(pool.clone())),
-                    None => Arc::new(crate::core::queue::QueueManager::new(
-                        sqlx::AnyPool::connect("sqlite::memory:").await.unwrap(),
-                    )),
+                    None => Arc::new(crate::core::queue::QueueManager::noop()),
                 }
             }
         } else {
             match db_pool.as_ref() {
                 Some(pool) => Arc::new(crate::core::queue::QueueManager::new_with_pool(pool.clone())),
-                None => Arc::new(crate::core::queue::QueueManager::new(
-                    sqlx::AnyPool::connect("sqlite::memory:").await.unwrap(),
-                )),
+                None => Arc::new(crate::core::queue::QueueManager::noop()),
             }
         };
 

@@ -73,6 +73,7 @@ pub enum QueueBackend {
         client: redis::Client,
         queue_key: String,
     },
+    Disabled,
 }
 
 /// QueueManager mengelola pengiriman job ke antrean latar belakang (Database atau Redis).
@@ -109,6 +110,12 @@ impl QueueManager {
                 queue_key: "pakem_queue:default".to_string(),
             },
         })
+    }
+
+    pub fn noop() -> Self {
+        Self {
+            backend: QueueBackend::Disabled,
+        }
     }
 
     /// Mengirim job ke antrean aktif (Database SQL atau Redis).
@@ -151,6 +158,9 @@ impl QueueManager {
 
                 Ok(())
             }
+            QueueBackend::Disabled => Err(
+                "Queue dinonaktifkan karena tidak ada koneksi database atau Redis.".to_string(),
+            ),
         }
     }
 }
@@ -280,6 +290,9 @@ impl QueueWorker {
             }
             #[cfg(feature = "redis")]
             QueueBackend::Redis { .. } => {}
+            QueueBackend::Disabled => {
+                return;
+            }
         }
 
         loop {
@@ -298,6 +311,7 @@ impl QueueWorker {
 
     pub async fn process_next_job(&self, state: Arc<AppState>) -> Result<bool, String> {
         match &state.queue.backend {
+            QueueBackend::Disabled => Ok(false),
             QueueBackend::Database { .. } => {
                 let pool = match state.db.as_ref() {
                     Some(p) => p,

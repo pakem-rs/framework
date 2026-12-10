@@ -335,6 +335,11 @@ impl ApiRequest {
     ) -> PakemResult {
         resp_paginate(paginator)
     }
+
+    /// Mengembalikan response biner gambar dengan header `Content-Type`, `ETag`, dan `Cache-Control`.
+    pub fn image(&self, bytes: impl Into<Vec<u8>>) -> PakemResult {
+        resp_image(bytes.into())
+    }
 }
 
 /// Extractor bertipe ringan untuk mengambil `Session` tanpa mengekstrak CSRF/User.
@@ -875,6 +880,37 @@ impl Request {
     pub fn paginate<T: serde::Serialize>(&self, paginator: crate::database::orm::LengthAwarePaginator<T>) -> PakemResult {
         resp_paginate(paginator)
     }
+
+    /// Mengembalikan response biner gambar dengan header `Content-Type`, `ETag`, dan `Cache-Control`.
+    /// Mendukung pemotongan header OLE warisan Delphi/VB secara otomatis.
+    pub fn image(&self, bytes: impl Into<Vec<u8>>) -> PakemResult {
+        resp_image(bytes.into())
+    }
+}
+
+fn resp_image(raw: Vec<u8>) -> PakemResult {
+    use axum::body::Body;
+    use axum::http::{header, StatusCode};
+    use sha2::{Digest, Sha256};
+
+    let clean = crate::support::media::strip_ole_header(&raw);
+    let mime = crate::support::media::sniff_mime(clean);
+    let digest = Sha256::digest(clean);
+    let etag = format!("\"{}\"", hex::encode(&digest[..16]));
+
+    let mut resp = axum::response::Response::new(Body::from(clean.to_vec()));
+    *resp.status_mut() = StatusCode::OK;
+    if let Ok(ct) = header::HeaderValue::from_str(mime) {
+        resp.headers_mut().insert(header::CONTENT_TYPE, ct);
+    }
+    if let Ok(et) = header::HeaderValue::from_str(&etag) {
+        resp.headers_mut().insert(header::ETAG, et);
+    }
+    resp.headers_mut().insert(
+        header::CACHE_CONTROL,
+        header::HeaderValue::from_static("public, max-age=86400"),
+    );
+    Ok(resp)
 }
 
 #[cfg(test)]

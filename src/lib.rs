@@ -49,6 +49,7 @@ pub mod prelude {
     pub use axum::Form;
     pub use crate::core::blade::BladeContext as Context;
     pub use crate::core::error::{AppError, OptionExt, ServiceResult, TableQueryBuilderExt};
+    pub use crate::support::media::{data_url, sniff_mime, strip_ole_header};
     pub use crate::core::request::{ApiRequest, AppSession, ExtractDb, HttpResult, OptionalUser, PakemResult, Request, RequestLike};
     pub use crate::core::response::ApiResponse;
     pub use crate::core::validation::{ValidatedForm, ValidatedJson};
@@ -59,10 +60,10 @@ pub mod prelude {
     pub use crate::core::cache::{Cache, CacheManager, CacheDriver};
     pub use crate::database::connection::{DatabasePool, Db};
     pub use crate::database::expr::{
-        cast, coalesce, col, concat, len, lower, ltrim, rtrim, substr, trim, upper, val, Expr,
-        Func, SqlType, VarcharLen,
+        cast, coalesce, col, concat, len, lower, ltrim, rtrim, string_agg, substr, trim, upper, val,
+        Expr, Func, SqlType, VarcharLen,
     };
-    pub use crate::database::facade::DB;
+    pub use crate::database::facade::{compile_raw_placeholders, IntoRawBinds, RawQueryBuilder, DB};
     pub use crate::database::transaction::{Transaction, TableQueryBuilder};
     pub use crate::database::row::Row;
     pub use crate::database::model::{Model, IntoForeignKey};

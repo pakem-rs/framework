@@ -73,7 +73,7 @@ Model di Pakem didefinisikan menggunakan derive macro `#[derive(PakemModel)]` ya
 ```rust
 use pakem::prelude::*;
 
-#[derive(Debug, Serialize, Deserialize, FromRow, Clone, Default, PakemModel)]
+#[derive(Debug, Serialize, Deserialize, Clone, Default, PakemModel)]
 #[table("products")]
 pub struct Product {
     pub id: i64,
@@ -749,6 +749,164 @@ let dto: UserPegawai = req.table("users AS u").await?
     .join("profiles AS pr", "pr.user_id", "u.id")
     .where_eq("u.id", id)
     .first_as().await?.or_404("User")?;
+```
+
+---
+
+## 15. Native MSSQL, BLOB/Lazy, `Expr`/`Ident`, `DB::raw`, T-SQL, & Helper Gambar (Phase 7)
+
+### A. `Model::native(req.db())` & Typed Columns (`Column::cast`)
+
+Selain `Model::query(req.db())`, tersedia jalur eksekusi native **`Model::native(req.db())`** yang berjalan langsung di atas pool `SqlitePool`, `PgPool`, `MySqlPool`, maupun **MSSQL (`bb8-tiberius` pure-Rust TDS 7.3+)** dengan dekode posisional `FromRow` / `FromMssqlRow` tanpa overhead konversi JSON per baris:
+
+```rust
+let pegawai = Pegawai::native(req.db())
+    .where_col(Pegawai::KD_PEGAWAI.cast("VARCHAR(50)").eq(kode))
+    .order_col(Pegawai::ID.desc())
+    .first()
+    .await?;
+```
+
+- **Kolom Bertipe**: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like`, `is_null`, `is_not_null`, `asc`, `desc`, dan `cast("VARCHAR(50)")` (divalidasi terhadap whitelist `SqlType`: `VARCHAR`, `NVARCHAR`, `CHAR`, `INT`, `BIGINT`, `DECIMAL`, `DATE`, `DATETIME`, `DATETIME2`, `BIT`, `FLOAT`).
+- **Identifier 1–4 Bagian**: Mendukung `col`, `tabel.col`, `dbo.tabel` / `dbo.tabel.col`, hingga `db.dbo.tabel.col` (khusus MSSQL), termasuk quoting `[...]`, `"..."`, dan `` `...` ``.
+
+### B. BLOB (`Option<Vec<u8>>`) & Kolom `#[pakem(lazy)]`
+
+Tandai kolom biner besar (seperti foto atau dokumen `VARBINARY(MAX)` / `IMAGE` / `BYTEA` / `BLOB`) dengan `#[pakem(lazy)]` agar tidak ikut di-`SELECT` pada query daftar:
+
+```rust
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PakemModel)]
+#[table("dbo.pegawai")]
+pub struct Pegawai {
+    #[primary_key]
+    pub id: i64,
+    pub kd_pegawai: String,
+    pub nama: String,
+    #[pakem(lazy)]
+    pub foto: Option<Vec<u8>>, // Tidak ikut dalam SELECT bawaan
+}
+
+// Ambil satu kolom BLOB secara bertipe tanpa SQL mentah
+let foto: Option<Vec<u8>> = Pegawai::native(req.db())
+    .where_col(Pegawai::KD_PEGAWAI.cast("VARCHAR(50)").eq(kode))
+    .value(Pegawai::FOTO)
+    .await?
+    .filter(|b| !b.is_empty());
+
+// Cek ukuran byte BLOB (DATALENGTH di MSSQL / OCTET_LENGTH di PG & MySQL / LENGTH di SQLite)
+let ukuran: Option<i64> = Pegawai::native(req.db())
+    .where_col(Pegawai::KD_PEGAWAI.eq(kode))
+    .blob_len(Pegawai::FOTO)
+    .await?;
+```
+
+Untuk hasil dinamis `Row` (`req.table(...)` atau `DB::raw`), gunakan:
+- `row.bytes("foto")?` (`Result<Vec<u8>, sqlx::Error>`) — otomatis mendecode baik array byte JSON maupun string Base64 (termasuk dari `mssql_adapter::try_row_to_json`).
+- `row.opt_bytes("foto")?` (`Result<Option<Vec<u8>>, sqlx::Error>`).
+- `row.base64("foto")?` (`Result<String, sqlx::Error>`).
+
+### C. Ekspresi Aman (`Expr`) & `string_agg`
+
+Gunakan builder ekspresi `pakem::prelude::*` (`col`, `val`, `cast`, `rtrim`, `ltrim`, `trim`, `upper`, `lower`, `coalesce`, `len`, `substr`, `concat`, `string_agg`):
+
+```rust
+let laporan = Pegawai::query(req.db())
+    .select_expr(string_agg(Pegawai::NAMA, ", "), Some("daftar_nama"))
+    .group_by("dept")
+    .get()
+    .await?;
+// MSSQL/Postgres: STRING_AGG(pegawai.nama, ?) AS [daftar_nama] / "daftar_nama"
+// MySQL: GROUP_CONCAT(pegawai.nama SEPARATOR ?)
+// SQLite: GROUP_CONCAT(pegawai.nama, ?)
+```
+
+### D. Query Mentah Berparameter (`DB::raw`, `DB::exec`, `DB::proc`)
+
+Jika membutuhkan SQL mentah, **jangan gunakan `format!`**. `DB::raw`, `DB::exec`, dan `DB::proc` mewajibkan SQL bertipe `&'static str` dan otomatis mengonversi placeholder `?` menjadi `@P1, @P2` (MSSQL) atau `$1, $2` (PostgreSQL) **hanya di luar** literal string `'...'`, identifier kutip, dan komentar `--` / `/* ... */`:
+
+```rust
+// SELECT multi-baris, 1 baris, DTO, atau skalar (termasuk BLOB)
+let rows = DB::raw(req.db(), "SELECT TOP 10 kd_pegawai, nama FROM dbo.pegawai WHERE dept = ?", ["IT"])
+    .get().await?;
+let nama = DB::raw(req.db(), "SELECT nama FROM dbo.pegawai WHERE kd_pegawai = ?", [kode])
+    .value_string().await?;
+let total = DB::raw(req.db(), "SELECT COUNT(*) FROM dbo.pegawai", ())
+    .value_int().await?;
+let foto = DB::raw(req.db(), "SELECT foto FROM dbo.pegawai WHERE kd_pegawai = ?", [kode])
+    .value_bytes().await?;
+
+// Mutasi berparameter
+let affected = DB::exec(req.db(), "UPDATE dbo.pegawai SET nama = ? WHERE kd_pegawai = ?", [nama_baru, kode]).await?;
+
+// Stored Procedure
+let hasil_sp = DB::proc(req.db(), "dbo.sp_rekap_gaji", [2026i64, 12i64]).await?;
+```
+
+> [!IMPORTANT]
+> `mssql_adapter::query_first` dan `query_first_params` kini berstatus `#[deprecated(note = "gunakan DB::raw")]`. Selalu gunakan `Model::native` atau `DB::raw` berparameter.
+
+### E. Fitur T-SQL (`top`, `table_hint`, `with_cte`, `outer_apply_sub`, `cross_apply_sub`)
+
+```rust
+let sub_aktif = Pegawai::query(req.db()).where_eq("is_active", true);
+let sub_terbaru = Absensi::query(req.db()).top(1).order_col(Absensi::ID.desc());
+
+let data = Pegawai::query(req.db())
+    .with_cte("pegawai_aktif", sub_aktif)
+    .table_hint("NOLOCK") // Whitelist: NOLOCK, READPAST, UPDLOCK, ROWLOCK, HOLDLOCK, NOWAIT
+    .outer_apply_sub(sub_terbaru, "absen_terakhir")
+    .top(25)
+    .get()
+    .await?;
+```
+
+### F. Helper Gambar & Penerimaan `preview_avatar`
+
+Crate `pakem` menyediakan helper media di `pakem::prelude::*` (`sniff_mime`, `data_url`, `strip_ole_header` untuk memotong header OLE warisan Delphi/VB/Access) serta `req.image(bytes)` yang otomatis mengisi header `Content-Type`, `ETag`, dan `Cache-Control`:
+
+```rust
+pub async fn preview_avatar(req: Request) -> PakemResult {
+    let identifier = req.query_val("identifier").unwrap_or_default();
+    let identifier = identifier.trim();
+    if identifier.is_empty() {
+        return req.ok(json!({ "found": false, "name": null, "avatar_data_url": null }));
+    }
+
+    let Some(user) = User::find_by_identifier(req.db(), identifier).await? else {
+        return req.ok(json!({ "found": false, "name": null, "avatar_data_url": null }));
+    };
+
+    let kode = user.kode_pegawai.trim();
+    let foto: Option<Vec<u8>> = if kode.is_empty() {
+        None
+    } else {
+        Pegawai::native(req.db())
+            .where_col(Pegawai::KD_PEGAWAI.cast("VARCHAR(50)").eq(kode))
+            .value(Pegawai::FOTO)
+            .await?
+            .filter(|b| !b.is_empty())
+    };
+
+    req.ok(json!({
+        "found": true,
+        "name": user.name,
+        "avatar_data_url": foto.map(|b| data_url(&b)),
+    }))
+}
+
+// Atau langsung sajikan sebagai response gambar biner dengan ETag & Cache-Control:
+pub async fn avatar_image(req: Request) -> PakemResult {
+    let kode = req.query_val("kode").unwrap_or_default();
+    let Some(bytes) = Pegawai::native(req.db())
+        .where_col(Pegawai::KD_PEGAWAI.eq(kode.trim()))
+        .value(Pegawai::FOTO)
+        .await?
+        .filter(|b| !b.is_empty())
+    else {
+        return req.not_found("Foto tidak ditemukan");
+    };
+    req.image(bytes)
+}
 ```
 
 ---

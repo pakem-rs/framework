@@ -213,9 +213,10 @@ Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent 
 ## 🚫 7. Larangan Keras (Strict Prohibitions)
 
 1. ❌ **DILARANG** menggunakan `unwrap()` atau `expect()` secara sembarangan di handler yang dapat diakses publik — selalu tangani error dengan operator `?` atau konversikan ke `AppError`.
-2. ❌ **DILARANG** menulis query mentah SQL yang rentan SQL Injection — selalu gunakan query builder bawaan atau prepared statement parametrik (`$1`, `$2` / `?`).
-3. ❌ **DILARANG** mengembalikan boilerplate Axum mentah di Controller pengguna baru. Selalu tunjukkan pola ergonomis `Request` dan `IntoResponse` / `PakemResult`.
-4. ❌ **DILARANG** memasukkan file sementara, log, catatan kerja internal, atau laporan scratch ke git publik — letakkan hanya di `docs/history_pekerjaan/` yang terabaikan oleh `.gitignore`.
+2. ❌ **DILARANG** menulis query mentah SQL yang rentan SQL Injection atau menggunakan `format!` / interpolasi string untuk merakit SQL — selalu gunakan `Model::native` / `QueryBuilder` (dengan `Column::cast`, `Expr`, `Ident`) atau `DB::raw(db, sql: &'static str, binds)` / `DB::exec` / `on_raw(&'static str, binds)` berparameter (`?` yang otomatis dikompilasi ke `@P1` / `$1`).
+3. ❌ **DILARANG** memanggil `mssql_adapter::query_first` / `query_first_params` pada kode baru (`#[deprecated]`); gunakan `Model::native` atau `DB::raw`. Untuk kolom BLOB besar (`Option<Vec<u8>>`), tandai dengan `#[pakem(lazy)]` lalu muat via `.value(Col)` atau `.blob_len(Col)`, dan sajikan gambar lewat `req.image(bytes)` / `data_url(&bytes)`.
+4. ❌ **DILARANG** mengembalikan boilerplate Axum mentah di Controller pengguna baru. Selalu tunjukkan pola ergonomis `Request` dan `IntoResponse` / `PakemResult`.
+5. ❌ **DILARANG** memasukkan file sementara, log, catatan kerja internal, atau laporan scratch ke git publik — letakkan hanya di `docs/history_pekerjaan/` yang terabaikan oleh `.gitignore`.
 
 ---
 

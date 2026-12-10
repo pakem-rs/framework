@@ -4,6 +4,16 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-11
+
+### ✨ Phase 7: Integrasi `pakem-orm 0.4.0`, `pakem-derive 1.3.0`, & Helper Gambar (`media`)
+- **Pembaruan Ekosistem ORM (`Cargo.toml`, `docs/documentations/04_model_dan_eloquent_orm.md`, `AGENTS.md`)**:
+  - Memperbarui dependensi ke `pakem-orm = "0.4.0"` dan `pakem-derive = "1.3.0"` (dukungan penuh MSSQL native TDS, BLOB `Option<Vec<u8>>`, `#[pakem(lazy)]`, `Column::cast`, `DB::raw`/`DB::exec`/`DB::proc`, `string_agg`, `top`, `table_hint`, `with_cte`, `outer_apply_sub`, `cross_apply_sub`).
+  - Memperbarui `AGENTS.md` dan Modul 04 dengan larangan merakit SQL mentah via `format!` dan panduan lengkap Phase 7 (termasuk pola `preview_avatar` tanpa SQL mentah).
+- **Helper Media & Response Gambar (`src/support/media.rs`, `src/core/request.rs`, `src/lib.rs`)**:
+  - Menambahkan `sniff_mime(&[u8])`, `strip_ole_header(&[u8])` (pemotongan header OLE warisan Delphi/VB/MS Access), dan `data_url(&[u8])` ke `pakem::support::media` dan `pakem::prelude::*`.
+  - Menambahkan `Request::image(bytes)` dan `ApiRequest::image(bytes)` yang otomatis mengisi header `Content-Type`, `ETag` (SHA-256), dan `Cache-Control`.
+
 ## [1.5.2] - 2026-12-09
 
 ### 🐛 Perbaikan Mode `lite` (Tanpa Driver Database) & Pembaruan Benchmark

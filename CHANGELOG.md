@@ -4,6 +4,11 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1] - 2026-12-11
+
+### 🐛 Pembaruan `pakem-orm 0.4.1` & `pakem-derive 1.3.1` (Full Native Pool & MySQL Date/Time/Unsigned Fix)
+- Memperbarui dependensi ke `pakem-orm = "0.4.1"` dan `pakem-derive = "1.3.1"` sehingga seluruh query `Model::query(req.db())`, `Model::native(req.db())`, dan `DB::raw`/`DB::exec` langsung berjalan di native pool (`MySqlPool`, `PgPool`, `SqlitePool`) tanpa terblokir validasi tipe `sqlx::Any` pada kolom MySQL `DATE`, `TIME`, `DATETIME`, `TIMESTAMP`, dan `BIGINT UNSIGNED`.
+
 ## [1.6.0] - 2026-12-11
 
 ### ✨ Phase 7: Integrasi `pakem-orm 0.4.0`, `pakem-derive 1.3.0`, & Helper Gambar (`media`)

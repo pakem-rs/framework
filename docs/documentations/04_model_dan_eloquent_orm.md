@@ -618,7 +618,7 @@ Cukup tambahkan field `deleted_at: Option<String>` pada struct Model Anda:
 
 ```rust
 
-#[derive(Debug, Serialize, Deserialize, FromRow, Clone, Default, PakemModel)]
+#[derive(Debug, Serialize, Deserialize, Clone, Default, PakemModel)]
 
 #[table("products")]
 

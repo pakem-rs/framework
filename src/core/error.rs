@@ -57,10 +57,17 @@ impl IntoResponse for AppError {
                     AppError::DatabaseError(e) => {
                         // Sembunyikan detail teknis di log, tampilkan pesan umum di response
                         tracing::error!("Database Error: {:?}", e);
-                        (
-                            StatusCode::INTERNAL_SERVER_ERROR,
-                            "Masalah koneksi database".to_string(),
-                        )
+                        if matches!(e, sqlx::Error::PoolTimedOut) {
+                            (
+                                StatusCode::SERVICE_UNAVAILABLE,
+                                "Koneksi database sedang sibuk, silakan coba lagi sebentar".to_string(),
+                            )
+                        } else {
+                            (
+                                StatusCode::INTERNAL_SERVER_ERROR,
+                                "Masalah koneksi database".to_string(),
+                            )
+                        }
                     }
                     AppError::ValidationError(msg) => (StatusCode::UNPROCESSABLE_ENTITY, msg),
                     AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),

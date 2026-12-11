@@ -1,7 +1,7 @@
 # 🤖 Pakem Framework — Developer & AI Agent Guidelines
 
 > **Visi Inti Pakem Framework:**  
-> _"Look like Laravel, Run at Rust Speed. Menenun mahakarya perangkat lunak modern dengan ketelitian canting dan kekuatan pakem berkecepatan Rust."_
+> _"Productivity · Performance · Safety · Simplicity — Crafted with Canting Precision, Built Native in Rust. Menenun mahakarya perangkat lunak modern dengan ketelitian canting dan konvensi pakem berkecepatan native Rust."_
 
 Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent (Antigravity, Cursor, Copilot, dsb.) dan developer manusia yang menulis, memperbarui, atau melakukan porting kode pada proyek Pakem Framework (`pakem-rs`).
 
@@ -9,7 +9,7 @@ Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent 
 
 ## 🏛️ 1. Prinsip Utama Desain Kode
 
-1. **Laravel Elegance**: Sintaks harus ekspresif, ringkas, bersih (_human-readable_), dan deklaratif. Hindari kode bertele-tele (_boilerplate_) yang menghambat kecepatan berpikir developer.
+1. **Productivity & Clarity**: Sintaks harus ekspresif, ringkas, bersih (_human-readable_), dan deklaratif. Hindari kode bertele-tele (_boilerplate_) yang menghambat kecepatan berpikir developer.
 2. **Rust Raw Speed & Safety**: Menggunakan Tokio async runtime, Axum engine, dan zero-cost abstractions tanpa Garbage Collector.
 3. **Convention over Configuration (Pakem)**: Menghadirkan _Batteries-Included Framework_ di mana ORM, Blade view, autentikasi, router, WebSocket, scheduler, dan queue sudah terintegrasi secara harmonis.
 4. **Artisan Tooling (Canting)**: CLI `canting` mempermudah seluruh kebutuhan scaffolding, migrasi, dan pengujian.
@@ -244,12 +244,15 @@ Di ekosistem Pakem Framework, **setiap sub-project / crate memiliki siklus rilis
 Bagi seluruh AI Agent dan developer manusia, **WAJIB** mematuhi protokol berikut saat melakukan perubahan dan publikasi:
 
 1. **Wajib Memiliki & Memperbarui `CHANGELOG.md` di Masing-Masing Sub-Project**:
+   - `CHANGELOG.md` (root `framework/`) khusus untuk perubahan orkestrasi framework inti `pakem`.
+   - `pakem-orm/CHANGELOG.md` untuk perubahan pada engine ORM, `QueryBuilder`, dialek SQL, dan fitur `pakem-orm`.
+   - `pakem-derive/CHANGELOG.md` untuk procedural macros (`PakemModel`, `FromRow`, validasi, dan macro derivasi lainnya — menggantikan `pakem-macros`).
    - `pakem-blade/CHANGELOG.md` untuk perubahan pada engine template Blade.
-   - `canting/CHANGELOG.md` untuk penambahan/perubahan CLI commands, cloner, dan generator scaffolding.
    - `pakem-live/CHANGELOG.md` untuk perbaikan reactive state dan WebSocket engine.
-   - `pakem-macros/CHANGELOG.md` untuk procedural macros (`PakemModel`, validasi, routing macros).
-   - `indonesian-script/CHANGELOG.md` untuk script compiler bahasa Indonesia.
-   - `CHANGELOG.md` (root) khusus untuk perubahan orkestrasi framework inti `pakem`.
+   - `canting/CHANGELOG.md` untuk penambahan/perubahan CLI commands, cloner, dan generator scaffolding.
+   - `indonesia-script/CHANGELOG.md` (crate `indonesian-script`) untuk script compiler bahasa Indonesia.
+   - `pakem/CHANGELOG.md` (starter `pakem-rs/pakem`) untuk pembaruan template proyek starter, struktur awal aplikasi, dan kalibrasi dependensi starter.
+   - `pakem-vscode/CHANGELOG.md` untuk perubahan pada ekstensi VS Code Pakem.
 
 2. **Aturan Evaluasi Sebelum Bump Version & Publish**:
    - **Cek Perubahan Berkas**: Periksa berkas apa saja yang dimodifikasi pada sub-project bersangkutan (`git diff` atau `git log`).
@@ -257,10 +260,10 @@ Bagi seluruh AI Agent dan developer manusia, **WAJIB** mematuhi protokol berikut
      - **PATCH** (`0.1.X` / `1.0.X`): Perbaikan bug, refactor internal, atau dokumentasi tanpa breaking changes.
      - **MINOR** (`0.X.0` / `1.X.0`): Fitur baru yang backward-compatible.
      - **MAJOR** (`X.0.0`): Breaking changes pada public API crate bersangkutan.
-   - **Tulis Riwayat di CHANGELOG Proyek Tersebut Terlebih Dahulu**: Dilarang melakukan bump version pada `Cargo.toml` atau publish ke crates.io tanpa mencatat deskripsi perubahan secara rinci di `CHANGELOG.md` lokal proyek bersangkutan.
+   - **Tulis Riwayat di CHANGELOG Proyek Tersebut Terlebih Dahulu**: Dilarang melakukan bump version pada `Cargo.toml` (atau `package.json` untuk `pakem-vscode`) maupun publish ke `crates.io` tanpa mencatat deskripsi perubahan secara rinci di `CHANGELOG.md` lokal proyek bersangkutan.
 
 3. **Sinkronisasi Tag & Git Release**:
-   - Jika sub-project memiliki repository mandiri (seperti `pakem-blade`), buat git tag beranotasi sesuai versi independennya (misal `v0.1.0` atau `v1.0.5`) dan sertakan isi catatan dari `CHANGELOG.md` crate tersebut pada GitHub Release.
+   - Setiap sub-project yang memiliki repositori mandiri (seperti `framework`, `pakem-orm`, `pakem-derive`, `pakem-blade`, `canting`, `pakem` starter, dll.) wajib dibuatkan git tag beranotasi sesuai versi independennya (misal `v0.3.1`, `v1.5.2`) dan menyertakan isi catatan dari `CHANGELOG.md` proyek tersebut pada GitHub Release.
 
 ---
 

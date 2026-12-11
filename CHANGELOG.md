@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] - 2026-12-11
+
+### 🔄 Sinkronisasi `pakem-orm 0.5.0` & `pakem-derive 1.3.2` (Phase 8)
+- **Pembaruan Dependensi ORM (`Cargo.toml`, `src/lib.rs`)**:
+  - Memperbarui dependensi ke `pakem-orm = { version = "0.5.0", default-features = false, features = ["any-fallback"] }` dan `pakem-derive = "1.3.2"`.
+  - Mengekspor ulang makro `__pakem_if_any_fallback` dan `__pakem_if_not_any_fallback` dari `pakem_orm` di `src/lib.rs` agar `#[derive(PakemModel)]` bekerja melalui `pakem::prelude::*`.
+- **Penanganan Pool Timeout (`src/core/error.rs`)**:
+  - Memetakan `sqlx::Error::PoolTimedOut` pada `AppError::DatabaseError` menjadi HTTP `503 Service Unavailable` agar selaras dengan WP6 `pakem-orm 0.5.0`.
+
 ## [1.6.1] - 2026-12-11
 
 ### 🐛 Pembaruan `pakem-orm 0.4.1` & `pakem-derive 1.3.1` (Full Native Pool & MySQL Date/Time/Unsigned Fix)

@@ -70,7 +70,12 @@ async fn test_p0_rejects_sql_injection_in_order_by_and_filter() {
         .get()
         .await
         .unwrap_err();
-    assert!(err_op.to_string().contains("Invalid SQL operator"));
+    assert!(
+        err_op.to_string().contains("Unsupported SQL operator")
+            || err_op.to_string().contains("Invalid SQL operator"),
+        "Unexpected error: {}",
+        err_op
+    );
 
     // 4. Kolom yang tidak ada pada model harus ditolak
     let err_col = P0User::query(&pool)
@@ -78,7 +83,12 @@ async fn test_p0_rejects_sql_injection_in_order_by_and_filter() {
         .get()
         .await
         .unwrap_err();
-    assert!(err_col.to_string().contains("Unknown model column"));
+    assert!(
+        err_col.to_string().contains("not in the model's allowed columns")
+            || err_col.to_string().contains("Unknown model column"),
+        "Unexpected error: {}",
+        err_col
+    );
 
     // 5. Tabel masih utuh dan query valid tetap berjalan normal
     let users = P0User::query(&pool)

@@ -146,3 +146,5 @@ macro_rules! __pakem_if_mysql {
 macro_rules! __pakem_if_mysql {
     ($($tt:tt)*) => {};
 }
+
+pub use pakem_orm::{__pakem_if_any_fallback, __pakem_if_not_any_fallback};

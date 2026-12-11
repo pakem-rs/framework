@@ -4,6 +4,11 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.5] - 2026-12-12
+
+### 🐛 Sinkronisasi `pakem-orm 0.5.4` & `pakem-derive 1.3.3`
+- Memperbarui dependensi ke `pakem-orm = "0.5.4"` dan `pakem-derive = "1.3.3"` untuk memperbaiki kompilasi saat mengaktifkan kombinasi fitur `--all-features` (`pg-fast` + `any-fallback`) pada model bertipe `u64`, `NaiveDate`, `NaiveDateTime`, `Decimal`, dan `serde_json::Value`.
+
 ## [1.6.4] - 2026-12-12
 
 ### 🐛 Sinkronisasi `pakem-orm 0.5.3` — Perbaikan MSSQL `TOP (n)` & `nvarchar`/`bigint` (Closes #25)

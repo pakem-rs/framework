@@ -4,6 +4,13 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.4] - 2026-12-12
+
+### 🐛 Sinkronisasi `pakem-orm 0.5.3` — Perbaikan MSSQL `TOP (n)` & `nvarchar`/`bigint` (Closes #25)
+- Memperbarui dependensi ke `pakem-orm = "0.5.3"` yang memperbaiki:
+  - `req.table(...).limit(n)` pada `DatabaseKind::Mssql` agar menghasilkan `SELECT TOP (n) ...` (dan `OFFSET ... ROWS FETCH NEXT ... ROWS ONLY` saat memakai `offset`) yang kompatibel dengan SQL Server 2012+.
+  - Filter `TableQueryBuilder` (`where_eq`, `or_where_eq`, dll.) kini menerima `V: Into<Value>` untuk menjaga tipe string numerik tetap `NVARCHAR` tanpa memicu error SQL Server `8114` (`nvarchar` to `bigint`).
+
 ## [1.6.3] - 2026-12-11
 
 ### ✨ Sinkronisasi `pakem-orm 0.5.1` — Ergonomi `TableQueryBuilder` & `DB::raw` (Closes #24)

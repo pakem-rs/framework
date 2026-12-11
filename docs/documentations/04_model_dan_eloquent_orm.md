@@ -757,7 +757,7 @@ let dto: UserPegawai = req.table("users AS u").await?
 
 ### A. `Model::native(req.db())` & Typed Columns (`Column::cast`)
 
-Selain `Model::query(req.db())`, tersedia jalur eksekusi native **`Model::native(req.db())`** yang berjalan langsung di atas pool `SqlitePool`, `PgPool`, `MySqlPool`, maupun **MSSQL (`bb8-tiberius` pure-Rust TDS 7.3+)** dengan dekode posisional `FromRow` / `FromMssqlRow` tanpa overhead konversi JSON per baris:
+Selain `Model::query(req.db())`, tersedia jalur eksekusi **Full Native Pool** (`MySqlPool`, `PgPool`, `SqlitePool`, `tokio-postgres` via `pg-fast`, dan **MSSQL `bb8-tiberius`** pure-Rust TDS 7.3+) pada `Model::query(req.db())` maupun `Model::native(req.db())` dengan dekode lenient untuk `u64`, `u32`, `Decimal`, `NaiveDate`, `NaiveDateTime`, `DateTime<Utc>`, `serde_json::Value`, `Vec<u8>`, serta kolom MySQL `DATE`/`TIME`/`DATETIME`/`TIMESTAMP`/`BIGINT UNSIGNED` tanpa error `sqlx::Any`:
 
 ```rust
 let pegawai = Pegawai::native(req.db())
@@ -820,9 +820,9 @@ let laporan = Pegawai::query(req.db())
 // SQLite: GROUP_CONCAT(pegawai.nama, ?)
 ```
 
-### D. Query Mentah Berparameter (`DB::raw`, `DB::exec`, `DB::proc`)
+### D. Query Mentah Berparameter (`DB::raw`, `DB::exec`, `DB::proc`) & `TableQueryBuilder` Lanjutan
 
-Jika membutuhkan SQL mentah, **jangan gunakan `format!`**. `DB::raw`, `DB::exec`, dan `DB::proc` mewajibkan SQL bertipe `&'static str` dan otomatis mengonversi placeholder `?` menjadi `@P1, @P2` (MSSQL) atau `$1, $2` (PostgreSQL) **hanya di luar** literal string `'...'`, identifier kutip, dan komentar `--` / `/* ... */`:
+Jika membutuhkan SQL mentah, **jangan merakit SQL dengan `format!`**. `DB::raw` dan `DB::exec` menerima `&str` / `String` berparameter (`?`) dan otomatis mengonversi placeholder `?` menjadi `@P1, @P2` (MSSQL) atau `$1, $2` (PostgreSQL) **hanya di luar** literal string `'...'`, identifier kutip, dan komentar `--` / `/* ... */`:
 
 ```rust
 // SELECT multi-baris, 1 baris, DTO, atau skalar (termasuk BLOB)
@@ -843,7 +843,12 @@ let hasil_sp = DB::proc(req.db(), "dbo.sp_rekap_gaji", [2026i64, 12i64]).await?;
 ```
 
 > [!IMPORTANT]
-> `mssql_adapter::query_first` dan `query_first_params` kini berstatus `#[deprecated(note = "gunakan DB::raw")]`. Selalu gunakan `Model::native` atau `DB::raw` berparameter.
+> `mssql_adapter::query_first` dan `query_first_params` kini berstatus `#[deprecated(note = "gunakan DB::raw")]`. Selalu gunakan `Model::native`, `Model::query`, atau `DB::raw` berparameter.
+
+Pada `req.table(...)` / `TableQueryBuilder`, tersedia juga:
+- Multi-kolom `.order_by(col, dir)` (berantai tanpa menimpa urutan sebelumnya).
+- `.where_op`, `.or_where`, `.or_where_eq`, `.or_where_ne`, `.or_where_like`, `.or_where_gt`, `.or_where_gte`, `.or_where_lt`, `.or_where_lte`, `.or_where_null`, `.or_where_not_null`, `.or_where_group(|g| ...)`, `.where_raw(sql, binds)`, `.or_where_raw(sql, binds)`, serta `.where_date` / `.where_year` / `.where_month` (dan varian `.or_where_*`).
+- Pada **MSSQL (SQL Server 2012+)**: `.limit(n)` otomatis menghasilkan `SELECT TOP (n) ...` (dan `ORDER BY (SELECT NULL) OFFSET ... ROWS FETCH NEXT ... ROWS ONLY` saat memakai `.offset(...)`), dan filter `TableQueryBuilder` menerima `V: Into<Value>` agar string numerik (seperti `"123456"`) tetap di-bind sebagai `NVARCHAR` tanpa memicu error `8114` (`nvarchar` to `bigint`).
 
 ### E. Fitur T-SQL (`top`, `table_hint`, `with_cte`, `outer_apply_sub`, `cross_apply_sub`)
 

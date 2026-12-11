@@ -4,6 +4,14 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.3] - 2026-12-11
+
+### ✨ Sinkronisasi `pakem-orm 0.5.1` — Ergonomi `TableQueryBuilder` & `DB::raw` (Closes #24)
+- Memperbarui dependensi ke `pakem-orm = "0.5.1"` yang menghadirkan:
+  - Chaining `.order_by(col, dir)` multi-kolom pada `req.table(...)` / `TableQueryBuilder`.
+  - `.where_raw(sql, binds)`, `.or_where(col, op, val)` (beserta varian `.or_where_*` & `.or_where_group`), serta `.where_year` / `.where_month` / `.where_date` lintas dialek.
+  - `DB::raw(pool, sql, binds)` yang menerima `&str` / `String` lokal (tidak terbatas pada `&'static str`).
+
 ## [1.6.2] - 2026-12-11
 
 ### 🔄 Sinkronisasi `pakem-orm 0.5.0` & `pakem-derive 1.3.2` (Phase 8)

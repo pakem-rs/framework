@@ -24,6 +24,15 @@ pub enum AppError {
         errors: HashMap<String, String>,
     },
 
+    #[error("Validasi gagal: {message}")]
+    ValidationMap {
+        message: String,
+        errors: HashMap<String, Vec<String>>,
+    },
+
+    #[error("Redirect")]
+    RedirectResponse(String),
+
     #[error("Bad Request: {0}")]
     BadRequest(String),
 
@@ -50,6 +59,17 @@ impl IntoResponse for AppError {
                     "errors": errors
                 }));
                 (StatusCode::UNPROCESSABLE_ENTITY, body).into_response()
+            }
+            AppError::ValidationMap { message, errors } => {
+                let body = Json(json!({
+                    "success": false,
+                    "message": message,
+                    "errors": errors
+                }));
+                (StatusCode::UNPROCESSABLE_ENTITY, body).into_response()
+            }
+            AppError::RedirectResponse(target) => {
+                axum::response::Redirect::to(&target).into_response()
             }
             other => {
                 let (status, message) = match other {
@@ -87,7 +107,9 @@ impl IntoResponse for AppError {
                             "Kesalahan internal server".to_string(),
                         )
                     }
-                    AppError::ValidationFields { .. } => unreachable!(),
+                    AppError::ValidationFields { .. }
+                    | AppError::ValidationMap { .. }
+                    | AppError::RedirectResponse(_) => unreachable!(),
                 };
 
                 let body = Json(json!({

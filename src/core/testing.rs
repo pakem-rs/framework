@@ -12,6 +12,8 @@ use std::sync::Arc;
 use tower::util::ServiceExt;
 use uuid::Uuid;
 
+pub use crate::core::runtime::with_context;
+
 /// Trait helper agar assert_status menerima `StatusCode` maupun `u16`
 pub trait IntoStatusCode {
     fn into_status_code(self) -> StatusCode;

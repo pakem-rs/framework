@@ -4,6 +4,18 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-12
+
+### ✨ Phase 9 — Konteks Ambient (`Ctx`), `IntoReply`, Clean Controller, Validasi & Dokumentasi
+- **Kontrak Runtime Phase 9 (`src/core/ctx.rs`, `src/core/reply.rs`)**:
+  - Menambahkan `Ctx`, `FromContext`, `FromRoute`, `IntoReply`, `Reply`, serta helper ambient (`db()`, `user()`, `view()`, `redirect()`, `back()`, `flash()`, `pakem::spawn`) berbasis `task_local` untuk mendukung controller dan service bersih tanpa meneruskan `req` atau `&db`.
+  - Menambahkan `Page<T>`, `RequestValidator`, `AuditLogger`, serta `TestClient` untuk pengujian integrasi end-to-end.
+- **Sinkronisasi `pakem-derive 1.4.0`**:
+  - Menghadirkan `#[controller]`, atribut route (`#[get]`, `#[post]`, `#[put]`, `#[delete]`, `#[patch]`), `#[authorize]`, `#[can]`, `#[request]`, `#[rules]`, `#[filter]`, `#[derive(Resource)]`, `#[service]`, `#[repository]`, `#[transactional]`, `#[audit]`, `#[middleware]`, dan `#[provider]`.
+  - Gaya Phase 5 (`req: Request -> PakemResult`, `ValidatedForm<T>`, `ValidatedJson<T>`) tetap dipertahankan penuh untuk kompatibilitas mundur.
+- **Dokumentasi Dua Bahasa (`Modul 03`)**:
+  - Menulis ulang `docs/documentations/03_controller_dan_request.md` (ID) dan menambahkan `docs/documentations/en/03_controller_dan_request.md` (EN) lengkap dengan *"Rust dalam 10 Kata"*, tangga *"Naik ke Rust Biasa"*, dan panduan migrasi dari Phase 5 ke Phase 9.
+
 ## [1.6.5] - 2026-12-12
 
 ### 🐛 Sinkronisasi `pakem-orm 0.5.4` & `pakem-derive 1.3.3`

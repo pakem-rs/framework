@@ -167,6 +167,25 @@ impl Application {
         self
     }
 
+    /// Pasang controller yang menggunakan `#[controller]` secara eksplisit (`app.mount(PostController)`).
+    pub fn mount<C: crate::core::runtime::PakemController>(mut self, _controller: C) -> Self {
+        match C::routes().into_axum_router() {
+            Ok(router) => self.extra_routers.push(router),
+            Err(msg) => panic!("{}", msg),
+        }
+        self
+    }
+
+    /// Kumpulkan dan daftarkan seluruh controller bertanda `#[controller]` secara otomatis via `inventory`.
+    /// Menghentikan start dengan pesan error jika ditemukan rute duplikat antar controller.
+    pub fn discover(mut self) -> Self {
+        match crate::core::runtime::discover_routes() {
+            Ok((router, _meta)) => self.extra_routers.push(router),
+            Err(msg) => panic!("{}", msg),
+        }
+        self
+    }
+
     /// Tambahkan middleware khusus untuk pipeline Web (semua route di `with_web`).
     pub fn with_web_middleware<L>(mut self, layer: L) -> Self
     where

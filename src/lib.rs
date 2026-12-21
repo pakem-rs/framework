@@ -121,8 +121,8 @@ pub mod prelude {
     #[cfg(feature = "manifest")]
     pub use crate::manifest::{
         InputMeta, ManifestBuildResult, ManifestEntry, PakemManifest, SlotKind, SlotMeta,
-        build_manifest, build_manifest_from_entries, export_manifest_json,
-        export_manifest_markdown, manifest_to_json, manifest_to_markdown,
+        build_manifest, build_manifest_from_entries, build_manifest_with_views,
+        export_manifest_json, export_manifest_markdown, manifest_to_json, manifest_to_markdown,
     };
     #[cfg(feature = "flow")]
     pub use crate::flow::{
@@ -133,10 +133,10 @@ pub mod prelude {
     #[cfg(feature = "blade")]
     pub use pakem_blade::{
         AnalysisResult, AnalyzerConfig, ArenaLimits, ArenaNode, ArenaTemplate, AttrKind, AttrSpan,
-        ByteSpan, ComponentContract, Diagnostic, DiagnosticBag, DiagnosticError, FileId, InputType,
-        IntoSafeHtml, NodeId, NodeKind, SafeHtml, SafeIncludeRoot, Severity, SourceSpan,
-        SourceTable, VisitColor, analyze_dir, analyze_dir_with_config, line_col_utf8,
-        parse_arena, render_arena_into,
+        ByteSpan, ComponentContract, Diagnostic, DiagnosticBag, DiagnosticError,
+        DiscoveredComponent, FileId, InputType, IntoSafeHtml, NodeId, NodeKind, SafeHtml,
+        SafeIncludeRoot, Severity, SourceSpan, SourceTable, VisitColor, analyze_dir,
+        analyze_dir_with_config, line_col_utf8, parse_arena, render_arena_into,
     };
     pub use crate::core::security::{BruteForceGuard, SandiAN, LegacyAuthAdapter, PasswordHashDialect};
     pub use crate::core::sandbox::{PakemPluginManager, WasmPlugin, PluginHook, PluginStats, PluginMetricsTracker};

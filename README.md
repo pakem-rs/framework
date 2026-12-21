@@ -32,7 +32,7 @@ cd toko_online && canting serve
 
 ```text
 toko_online/
-├── Cargo.toml          # pakem 1.10.0 modular + [profile.dev] ramping (~1,26 GB target/)
+├── Cargo.toml          # pakem 1.11.0 modular + [profile.dev] ramping (~1,26 GB target/)
 ├── .env                # Konfigurasi APP_KEY, DB_CONNECTION (sqlite/postgres/mysql/mssql)
 ├── migrations/         # Skema SQL otomatis
 ├── resources/views/    # Template Pure Native Blade (.blade.rs)
@@ -77,7 +77,7 @@ Rust terkenal dengan kecepatan ekstrem dan keamanannya, namun sering kali memili
 - 🗄️ **Parameterized Raw SQL & `sqlx` Escape Hatch** — Gunakan `DB::raw(db, sql, binds)` / `DB::exec` / `DB::proc` (menerima `&str`/`String`, otomatis rewrite `?` ke `@P1`/`$1` di luar literal string & komentar), atau akses langsung `db.raw_pool()`, `db.pg()`, `db.sqlite()`, `db.mysql()`, dan `db.mssql()`.
 - 🛡️ **Pakem Shield Security Scanner (`canting audit`)** — Audit otomatis postur keamanan aplikasi (kekuatan secret, mode debug di produksi, proteksi CSRF form, storage hardening) dengan security scoreboard dan saran perbaikan.
 - 🔐 **Dual Auth Suite** — Autentikasi berbasis **Session** untuk web serta **JWT Bearer Token** untuk API.
-- 🎭 **Pure Native Blade Engine (`pakem-blade 1.4.0`)** — Template engine independen berkecepatan tinggi tanpa runtime eksternal (`.blade.rs`, `.blade`, `.blade.php`, `.html`). Mendukung direktif familiar (`@extends`, `@section`, `@if`, `@foreach`, `@csrf`), zero-copy Arena AST Component Slots (`<x-card>`, `<x-slot:header>`, `@props`), 3-color DFS static analyzer (`Application::verify_views()`), `SafeHtml` anti-XSS, dan pipeline filter (`| rupiah`, `| uppercase`).
+- 🎭 **Pure Native Blade Engine (`pakem-blade 1.5.0`)** — Template engine independen berkecepatan tinggi tanpa runtime eksternal (`.blade.rs`, `.blade`, `.blade.php`, `.html`). Mendukung direktif familiar (`@extends`, `@section`, `@if`, `@foreach`, `@csrf`), zero-copy Arena AST Component Slots (`<x-card>`, `<x-slot:header>`, `@props`), 3-color DFS static analyzer (`Application::verify_views()`), `SafeHtml` anti-XSS, dan pipeline filter (`| rupiah`, `| uppercase`).
 - 🤖 **AI-Friendly Manifest & Opt-In `pakem::flow`** — Ekspor katalog route/request/slot ke `pakem-manifest.json` / `pakem-manifest.md` lewat `canting manifest` (feature `manifest`), serta dukungan workflow deklaratif sandboxed `pakem::flow` (feature opt-in `flow`).
 - 🧩 **WASM Native Hybrid Plugin Engine** — Eksekusi plugin pihak ketiga terisolasi dalam sandbox WebAssembly (`wasmi 2.0`) yang aman dari crash memori dan terpantau di Telescope.
 - 🇮🇩 **Indonesian Script (.is) Runtime** — Bahasa skrip berorientasi logika bisnis berbasis bahasa Indonesia natural (`fungsi`, `jika`, `selama`) yang dieksekusi langsung oleh backend Pakem.

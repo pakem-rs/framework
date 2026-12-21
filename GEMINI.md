@@ -7,7 +7,10 @@
 ## Pakem Five Cores Skill Routing
 
 - Gunakan skill `pakem-five-cores` untuk semua pekerjaan Diagnostic, Analyzer 3-color DFS, Manifest SlotMeta, Arena AST Component Slot, dan `pakem::flow`.
-- Baca `.agents/skills/pakem-five-cores/SKILL.md` lalu muat HANYA 1 file `references/0N-*.md` sesuai langkah aktif.
+- Urutan: Langkah 0, 1, 2, 3A, 3B, 4, lalu 5 (opsional). Baca `.agents/skills/pakem-five-cores/SKILL.md` (tabel kontrak dan graf dependensi ada di sana), lalu muat HANYA 1 file `references/0N-*.md` sesuai langkah aktif.
+- Kerjakan Langkah 0 lebih dulu dan reuse keputusan crate induk H. Jangan memutuskan ulang di langkah lain.
+- `pakem-blade` tidak boleh meng-impor `pakem`. Tipe yang dipakai keduanya ditaruh di crate H.
 - Wajib jalankan grep simbol lokal sebelum edit karena struktur hasil Phase 10b Waves 1-4 bisa berbeda antar crate.
-- Jalankan verifikasi scoped (`cargo check/clippy/test -p <crate>`) selama iterasi; hindari `--workspace --all-features` sampai langkah selesai.
+- Jalankan verifikasi scoped (`cargo check/clippy/test -p <crate>`) dan `cargo tree` selama iterasi; hindari `--workspace --all-features` sampai langkah selesai.
+- Akhiri tiap langkah dengan laporan dan berhenti. Jangan mulai langkah berikutnya sebelum diminta.
 - Jangan menambahkan crate DSL runtime eksternal untuk `.zl`; semua pola diimplementasikan native di workspace Pakem.

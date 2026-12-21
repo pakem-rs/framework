@@ -4,84 +4,24 @@
 //! Runtime menyusun, menyortir secara deterministik, memvalidasi integritas, dan mengekspor
 //! `pakem-manifest.json` atau `pakem-manifest.md` tanpa membocorkan secret/DSN.
 
+use pakem_blade::analyzer::analyze_dir;
 use pakem_blade::diagnostic::{Diagnostic, DiagnosticBag, InputType, SourceTable};
+pub use pakem_blade::meta::{InputMeta, ManifestEntry, SlotKind, SlotMeta};
 use serde::Serialize;
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
-/// Deskriptor statis untuk satu input/field pada Request, Component, atau Action.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct InputMeta {
-    pub name: &'static str,
-    pub ty: InputType,
-    pub required: bool,
-    pub rules: &'static str,
-    pub label: &'static str,
-    pub description: &'static str,
-}
-
-/// Kategori slot pada ekosistem Pakem.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum SlotKind {
-    Component,
-    Action,
-    ViewComposer,
-}
-
-impl SlotKind {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Component => "component",
-            Self::Action => "action",
-            Self::ViewComposer => "view_composer",
-        }
-    }
-}
-
-/// Deskriptor statis tanpa alokasi untuk Component, Action, maupun ViewComposer.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SlotMeta {
-    pub id: &'static str,
-    pub kind: SlotKind,
-    pub description: &'static str,
-    pub example: &'static str,
-    pub inputs: &'static [InputMeta],
-}
-
-/// Entri statis yang dikumpulkan melalui `inventory::collect!`.
-#[derive(Debug, Clone, Copy)]
-pub enum ManifestEntry {
-    Route {
-        method: &'static str,
-        path: &'static str,
-        name: &'static str,
-        controller: &'static str,
-        handler: &'static str,
-        auth: &'static str,
-        middleware: &'static [&'static str],
-        request_type: Option<&'static str>,
-    },
-    Request {
-        type_name: &'static str,
-        model: Option<&'static str>,
-        fields: &'static [InputMeta],
-    },
-    Slot(SlotMeta),
-}
-
-inventory::collect!(ManifestEntry);
-
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct ManifestInput {
-    pub name: &'static str,
+    pub name: Cow<'static, str>,
     #[serde(rename = "type")]
     pub ty: &'static str,
     pub required: bool,
-    pub rules: &'static str,
-    pub label: &'static str,
-    pub description: &'static str,
+    pub rules: Cow<'static, str>,
+    pub label: Cow<'static, str>,
+    pub description: Cow<'static, str>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -105,10 +45,10 @@ pub struct ManifestRequest {
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct ManifestSlot {
-    pub id: &'static str,
+    pub id: Cow<'static, str>,
     pub kind: SlotKind,
-    pub description: &'static str,
-    pub example: &'static str,
+    pub description: Cow<'static, str>,
+    pub example: Cow<'static, str>,
     pub inputs: Vec<ManifestInput>,
 }
 
@@ -147,12 +87,12 @@ fn convert_inputs(inputs: &[InputMeta]) -> Vec<ManifestInput> {
     inputs
         .iter()
         .map(|i| ManifestInput {
-            name: i.name,
+            name: Cow::Borrowed(i.name),
             ty: input_type_str(i.ty),
             required: i.required,
-            rules: i.rules,
-            label: i.label,
-            description: i.description,
+            rules: Cow::Borrowed(i.rules),
+            label: Cow::Borrowed(i.label),
+            description: Cow::Borrowed(i.description),
         })
         .collect()
 }
@@ -161,6 +101,64 @@ fn convert_inputs(inputs: &[InputMeta]) -> Vec<ManifestInput> {
 pub fn build_manifest() -> ManifestBuildResult {
     let entries: Vec<ManifestEntry> = inventory::iter::<ManifestEntry>().copied().collect();
     build_manifest_from_entries(&entries)
+}
+
+/// Bangun manifest lengkap dari `inventory` sekaligus komponen Blade di `views_dir` (`SlotKind::Component`).
+pub fn build_manifest_with_views(views_dir: impl AsRef<Path>) -> ManifestBuildResult {
+    let mut res = build_manifest();
+    let views_path = views_dir.as_ref();
+    if !views_path.is_dir() {
+        return res;
+    }
+
+    let analysis = analyze_dir(views_path);
+    let mut existing_ids: HashSet<String> = res
+        .manifest
+        .slots
+        .iter()
+        .filter(|s| s.kind == SlotKind::Component)
+        .map(|s| s.id.to_string())
+        .collect();
+
+    for comp in analysis.components {
+        let slot_id = format!("component.{}", comp.name);
+        if !existing_ids.insert(slot_id.clone()) {
+            continue;
+        }
+        let mut inputs = Vec::new();
+        for (prop_name, required) in comp.props {
+            inputs.push(ManifestInput {
+                name: Cow::Owned(prop_name),
+                ty: "str",
+                required,
+                rules: Cow::Borrowed(if required { "required" } else { "" }),
+                label: Cow::Borrowed(""),
+                description: Cow::Borrowed("Component prop"),
+            });
+        }
+        for sname in comp.slots {
+            inputs.push(ManifestInput {
+                name: Cow::Owned(format!("slot:{sname}")),
+                ty: "any_html",
+                required: false,
+                rules: Cow::Borrowed(""),
+                label: Cow::Borrowed(""),
+                description: Cow::Borrowed("Component slot"),
+            });
+        }
+        res.manifest.slots.push(ManifestSlot {
+            id: Cow::Owned(slot_id),
+            kind: SlotKind::Component,
+            description: Cow::Owned(comp.file_key),
+            example: Cow::Owned(format!("<x-{} />", comp.name)),
+            inputs,
+        });
+    }
+
+    res.manifest
+        .slots
+        .sort_by(|a, b| (a.kind, a.id.as_ref()).cmp(&(b.kind, b.id.as_ref())));
+    res
 }
 
 /// Bangun manifest secara deterministik dari slice `ManifestEntry` (juga berguna untuk unit testing).
@@ -207,10 +205,10 @@ pub fn build_manifest_from_entries(entries: &[ManifestEntry]) -> ManifestBuildRe
             }
             ManifestEntry::Slot(slot) => {
                 slots.push(ManifestSlot {
-                    id: slot.id,
+                    id: Cow::Borrowed(slot.id),
                     kind: slot.kind,
-                    description: slot.description,
-                    example: slot.example,
+                    description: Cow::Borrowed(slot.description),
+                    example: Cow::Borrowed(slot.example),
                     inputs: convert_inputs(slot.inputs),
                 });
             }
@@ -222,7 +220,7 @@ pub fn build_manifest_from_entries(entries: &[ManifestEntry]) -> ManifestBuildRe
         (a.path, a.method, a.controller, a.handler).cmp(&(b.path, b.method, b.controller, b.handler))
     });
     requests.sort_by(|a, b| a.type_name.cmp(b.type_name));
-    slots.sort_by(|a, b| (a.kind, a.id).cmp(&(b.kind, b.id)));
+    slots.sort_by(|a, b| (a.kind, a.id.as_ref()).cmp(&(b.kind, b.id.as_ref())));
 
     // Validasi integritas
     let mut seen_route_keys: HashMap<(&'static str, &'static str), (&'static str, &'static str)> =
@@ -268,9 +266,9 @@ pub fn build_manifest_from_entries(entries: &[ManifestEntry]) -> ManifestBuildRe
         }
     }
 
-    let mut seen_slots: HashSet<(SlotKind, &'static str)> = HashSet::new();
+    let mut seen_slots: HashSet<(SlotKind, String)> = HashSet::new();
     for s in &slots {
-        if !seen_slots.insert((s.kind, s.id)) {
+        if !seen_slots.insert((s.kind, s.id.to_string())) {
             diagnostics.push(
                 Diagnostic::error(
                     "MAN-E002",
@@ -410,7 +408,7 @@ pub fn export_manifest_json(
     pretty: bool,
 ) -> Result<PathBuf, String> {
     let target = validate_safe_output_path(project_root.as_ref(), rel_out.as_ref())?;
-    let result = build_manifest();
+    let result = build_manifest_with_views(project_root.as_ref().join("resources/views"));
     let json = manifest_to_json(&result.manifest, pretty)
         .map_err(|e| format!("Gagal serialisasi manifest JSON: {e}"))?;
     atomic_write_string(&target, &json)?;
@@ -423,7 +421,7 @@ pub fn export_manifest_markdown(
     rel_out: impl AsRef<Path>,
 ) -> Result<PathBuf, String> {
     let target = validate_safe_output_path(project_root.as_ref(), rel_out.as_ref())?;
-    let result = build_manifest();
+    let result = build_manifest_with_views(project_root.as_ref().join("resources/views"));
     let md = manifest_to_markdown(&result.manifest);
     atomic_write_string(&target, &md)?;
     Ok(target)
@@ -561,5 +559,34 @@ mod tests {
         assert!(formatted.contains("MAN-E001"), "got: {formatted}");
         assert!(formatted.contains("MAN-E002"), "got: {formatted}");
         assert!(formatted.contains("MAN-W002"), "got: {formatted}");
+    }
+
+    #[test]
+    fn build_manifest_with_views_registers_discovered_blade_components() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("pakem_manifest_views_{nanos}"));
+        let comps_dir = dir.join("components");
+        fs::create_dir_all(&comps_dir).unwrap();
+        fs::write(
+            comps_dir.join("card.blade.rs"),
+            "@props(['title'])\n<div><h1>{{ $title }}</h1><header>{!! $slot_header !!}</header>{!! $slot !!}</div>",
+        )
+        .unwrap();
+
+        let res = build_manifest_with_views(&dir);
+        let card = res
+            .manifest
+            .slots
+            .iter()
+            .find(|s| s.kind == SlotKind::Component && s.id == "component.card")
+            .expect("component.card must be registered");
+        assert!(card.inputs.iter().any(|i| i.name == "title" && i.required));
+        assert!(card.inputs.iter().any(|i| i.name == "slot:header"));
+        assert!(card.inputs.iter().any(|i| i.name == "slot:default"));
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

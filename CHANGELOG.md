@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-22
+
+### ✨ Penyelarasan Five Cores v2 — Registry `pakem_blade::meta` & `build_manifest_with_views`
+- **Single-Source Registry (`Cargo.toml`, `src/manifest.rs`)**:
+  - Mengaktifkan `pakem-blade/manifest` pada feature `manifest` dan mere-ekspor `InputMeta`, `SlotKind`, `SlotMeta`, dan `ManifestEntry` langsung dari `pakem_blade::meta` tanpa duplikasi tipe.
+- **Penemuan Komponen Blade di Manifest (`src/manifest.rs`, `src/lib.rs`)**:
+  - Menambahkan `build_manifest_with_views(views_dir)` (menggunakan `Cow<'static, str>`) untuk menggabungkan entri `inventory` dengan komponen `components/*.blade*` sebagai `SlotKind::Component` secara deterministik, serta memperbarui `export_manifest_json` dan `export_manifest_markdown`.
+- **Dokumentasi**: Menyelaraskan `docs_portal` (`pakem.my.id`), `README.md`, dan catatan Step 0 (`docs/history_pekerjaan/five-cores-step0.md`).
+
 ## [1.10.0] - 2026-12-21
 
 ### ✨ Pakem Five Cores — View Guard, Zero-Alloc Manifest & Opt-In `pakem::flow`

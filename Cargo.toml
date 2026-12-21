@@ -1,6 +1,6 @@
 [package]
 name = "pakem"
-version = "1.10.0"
+version = "1.11.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A beautiful, fast, and elegant web framework for Rust — Look like Laravel, Run at Rust Speed"
@@ -21,7 +21,7 @@ all-features = true
 [dependencies]
 pakem-orm = { version = "0.7.0", default-features = false, features = ["any-fallback"] }
 pakem-derive = { version = "1.6.0" }
-pakem-blade = { version = "1.4.0", optional = true }
+pakem-blade = { version = "1.5.0", optional = true }
 indonesian-script = { version = "0.1.2", optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal"] }
 axum = { version = "0.8", features = ["macros"] }
@@ -117,7 +117,7 @@ fast-alloc = ["dep:mimalloc"]
 jawa = []
 sanitize = ["blade", "pakem-blade/sanitize"]
 strict-auth = ["pakem-derive/strict-auth"]
-manifest = ["dep:pakem-blade", "pakem-derive/manifest"]
+manifest = ["dep:pakem-blade", "pakem-blade/manifest", "pakem-derive/manifest"]
 flow = ["manifest"]
 
 [[bin]]

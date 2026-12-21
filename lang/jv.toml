@@ -5,6 +5,8 @@
 "publish.draft" = "Draf"
 "publish.published" = "Wis Metu"
 "publish.scheduled" = "Dijadwalake"
+"publish.invalid_action" = "Aksi publikasi ora sah; gunakake 'draft' utawa 'publish'"
 "flash.saved" = "Data wis kasimpen."
 "flash.updated" = "Data wis dianyari."
 "flash.deleted" = "Data wis kabusak."
+"error.internal" = "Ana kaluputan ing server. Mangga dicoba maneh."

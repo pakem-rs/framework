@@ -4,6 +4,16 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.1] - 2026-12-22
+
+### ✨ Header `kind` pada `PakemManifest`, Penyelarasan Feature & Paritas i18n
+- **Manifest Contract (`src/manifest.rs`)**:
+  - Menambahkan field `pub kind: &'static str` (`"pakem-app-manifest"`) pada `PakemManifest` agar `canting doctor` dan `canting mcp` dapat memverifikasi kontrak JSON manifest secara deterministik.
+- **Feature Cleanup (`Cargo.toml`)**:
+  - Menambahkan feature opt-in `any-fallback = ["pakem-orm/any-fallback"]` (deprecated) serta menyelaraskan `pakem-orm` ke `0.7.1`.
+- **Paritas i18n (`lang/jv.toml`)**:
+  - Melengkapi kunci `publish.invalid_action` dan `error.internal` di `lang/jv.toml` agar selaras dengan `lang/id.toml` tanpa warning build.
+
 ## [1.11.0] - 2026-12-22
 
 ### ✨ Penyelarasan Five Cores v2 — Registry `pakem_blade::meta` & `build_manifest_with_views`

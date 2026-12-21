@@ -14,3 +14,10 @@
 - Jalankan verifikasi scoped (`cargo check/clippy/test -p <crate>`) dan `cargo tree` selama iterasi; hindari `--workspace --all-features` sampai langkah selesai.
 - Akhiri tiap langkah dengan laporan dan berhenti. Jangan mulai langkah berikutnya sebelum diminta.
 - Jangan menambahkan crate DSL runtime eksternal untuk `.zl`; semua pola diimplementasikan native di workspace Pakem.
+
+## Pakem Phase 11 Skill Routing
+
+- Gunakan skill `pakem-phase11-cleanup-doctor-mcp` untuk audit prapengerjaan, bersih-bersih teknis, `canting doctor`, dan `canting mcp`.
+- Baca `.agents/skills/pakem-phase11-cleanup-doctor-mcp/SKILL.md` lalu muat HANYA 1 file di `references/0N-*.md` sesuai langkah yang diminta.
+- `canting doctor` dan `canting mcp` wajib read-only; dilarang menambah tool MCP yang menulis atau mengeksekusi `.flow`.
+- Jangan bundel folder skill ini ke dalam template starter `canting new`.

@@ -55,6 +55,7 @@ pub struct ManifestSlot {
 /// Dokumen manifest lengkap yang deterministik dan ramah token untuk AI/tooling.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct PakemManifest {
+    pub kind: &'static str,
     pub schema_version: u32,
     pub pakem_version: &'static str,
     pub routes: Vec<ManifestRoute>,
@@ -281,6 +282,7 @@ pub fn build_manifest_from_entries(entries: &[ManifestEntry]) -> ManifestBuildRe
 
     ManifestBuildResult {
         manifest: PakemManifest {
+            kind: "pakem-app-manifest",
             schema_version: 1,
             pakem_version: env!("CARGO_PKG_VERSION"),
             routes,

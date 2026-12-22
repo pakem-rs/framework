@@ -19,7 +19,16 @@ pub use crate::support::sql;
 
 pub mod testing {
     pub use crate::core::testing::*;
+    #[cfg(any(test, feature = "testing"))]
+    pub use crate::testing_client::{CookieJar, MAX_REDIRECT_HOPS, TestClient, extract_csrf_token};
+    #[cfg(feature = "testing")]
+    pub use pakem_orm::ambient::{
+        TestTxGuard, run_tx_test, tx_on_commit, tx_on_commit_named, tx_on_rollback,
+    };
 }
+#[cfg(any(test, feature = "testing"))]
+#[path = "testing/client.rs"]
+pub mod testing_client;
 
 pub mod openapi {
     pub use crate::core::openapi::*;
@@ -48,6 +57,9 @@ pub mod jawa;
 pub mod manifest;
 #[cfg(feature = "flow")]
 pub mod flow;
+pub mod assets;
+pub mod health;
+pub mod request_id;
 
 pub mod prelude {
     pub use crate::core::application::{Application, AppState};

@@ -548,6 +548,51 @@ impl TestResponse {
         self
     }
 
+    pub fn assert_header_exists(&self, key: &str) -> &Self {
+        assert!(
+            self.response.headers().contains_key(key),
+            "Expected header '{}' to exist, but it was missing",
+            key
+        );
+        self
+    }
+
+    pub fn location(&self) -> Option<&str> {
+        self.response
+            .headers()
+            .get(header::LOCATION)
+            .and_then(|v| v.to_str().ok())
+    }
+
+    pub fn assert_redirect_contains(&self, needle: &str) -> &Self {
+        let status = self.response.status();
+        assert!(
+            status.is_redirection(),
+            "Expected redirect status (3xx), got: {}",
+            status
+        );
+        let location = self.location().unwrap_or_default();
+        assert!(
+            location.contains(needle),
+            "Expected redirect location to contain '{}', got '{}'",
+            needle,
+            location
+        );
+        self
+    }
+
+    pub fn assert_validation_error(&self, field: &str) -> &Self {
+        let path = format!("errors.{}", field);
+        assert!(
+            self.json_path(&path).is_some(),
+            "Expected validation error for field '{}' (JSON path '{}'), body: {}",
+            field,
+            path,
+            self.text()
+        );
+        self
+    }
+
     pub fn assert_redirect(&self, expected_location: &str) -> &Self {
         let status = self.response.status();
         assert!(

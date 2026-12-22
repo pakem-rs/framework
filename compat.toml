@@ -1,0 +1,22 @@
+kind = "pakem-compat-matrix"
+schema_version = 1
+updated_at = "2026-12-23"
+
+[toolchain]
+edition = "2024"
+msrv = "1.85"
+
+[[releases]]
+line = "1.12"
+status = "current"
+pakem = ">=1.12.0, <2.0.0"
+pakem-orm = ">=0.8.0, <0.9.0"
+pakem-derive = ">=1.6.0, <2.0.0"
+pakem-blade = ">=1.5.0, <2.0.0"
+canting = ">=1.8.0, <2.0.0"
+pakem-live = ">=1.0.6, <2.0.0"
+indonesian-script = ">=0.1.2, <0.2.0"
+
+[deprecated_features]
+any-fallback = "Legacy fallback; gunakan backend DatabaseKind native."
+testing = "Khusus [dev-dependencies] dan test suite; dilarang di [dependencies] produksi."

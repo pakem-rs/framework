@@ -21,3 +21,10 @@
 - Baca `.agents/skills/pakem-phase11-cleanup-doctor-mcp/SKILL.md` lalu muat HANYA 1 file di `references/0N-*.md` sesuai langkah yang diminta.
 - `canting doctor` dan `canting mcp` wajib read-only; dilarang menambah tool MCP yang menulis atau mengeksekusi `.flow`.
 - Jangan bundel folder skill ini ke dalam template starter `canting new`.
+
+## Pakem Phase 12 Skill Routing
+
+- Gunakan skill `pakem-phase12-testing-assets-observability` untuk `pakem::testing` (4A/4B), aset hash-busted & `compat.toml` (5A/5B), dan observabilitas produksi (6A/6B).
+- Baca `SKILL.md` lalu muat HANYA 1 file di `references/0N-*.md` sesuai langkah yang diminta.
+- Wajib pisahkan `kind`: `pakem-app-manifest`, `pakem-doctor-report`, `pakem-asset-manifest`, dan `pakem-compat-matrix`.
+- Jangan aktifkan feature `testing` di `default`/`fullstack`/`all`, jangan bocorkan SQL bind value atau DSN, dan jangan bundel skill ini ke `canting new`.

@@ -4,6 +4,21 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-23
+
+### ✨ Phase 12 — `pakem::testing`, Hash-Busted Assets, `compat.toml`, Health & `RequestId`
+- **Fluent HTTP Test Kit & Auto-Rollback DB (`testing` feature, `src/testing/client.rs`, `src/core/testing.rs`)**:
+  - Menambahkan feature opt-in `testing = ["pakem-orm/testing"]` (tidak diaktifkan di `default`, `api`, `fullstack`, atau `all`).
+  - Menambahkan `CookieJar`, `extract_csrf_token`, `TestClient` (HTTP verbs, `acting_as_bearer`, `follow_redirect` dengan batas `MAX_REDIRECT_HOPS = 10`), serta re-export `TestTxGuard`, `run_tx_test`, dan `tx_on_commit_named`.
+  - Menambahkan `assert_header_exists`, `location`, `assert_redirect_contains`, dan `assert_validation_error` pada `TestResponse`.
+- **Asset Manifest Runtime (`src/assets.rs`)**:
+  - Menambahkan `AssetManifest` / `AssetEntry` (`kind: "pakem-asset-manifest"`), `validate_asset_key`, `html_escape_attr`, `url_for`, `tag_for` (SRI `sha384-` + optional CSP `nonce`), dan `asset_cache_control`.
+- **Compatibility Matrix (`compat.toml`)**:
+  - Menambahkan `compat.toml` (`kind = "pakem-compat-matrix"`, `schema_version = 1`) untuk release line `1.12`.
+- **Observabilitas Produksi (`src/health.rs`, `src/request_id.rs`)**:
+  - Menambahkan `health_router` (`/health/live`, `/health/ready` dengan timeout per-check & redaksi penuh error/DSN).
+  - Menambahkan `request_id_middleware` (`RequestId`, validasi `1..=64` byte `[A-Za-z0-9._-]`, UUID v7, propagasi ke `pakem_orm::ambient::scope_request_id` dan span `tracing`).
+
 ## [1.11.2] - 2026-12-22
 
 ### 🐛 Perbaikan Issue #28 — Ekspor Manifest di `Application::serve`

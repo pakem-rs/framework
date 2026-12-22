@@ -4,6 +4,12 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.2] - 2026-12-22
+
+### 🐛 Perbaikan Issue #28 — Ekspor Manifest di `Application::serve`
+- **Manifest Intercept (`src/core/application.rs`, closes #28)**:
+  - Menambahkan `maybe_export_manifest_from_env_or_args()` di awal `Application::serve` dan `Application::serve_listener` (`#[cfg(feature = "manifest")]`) agar `canting manifest` (via env var `PAKEM_EXPORT_MANIFEST` atau argumen `--manifest`) mengekspor `pakem-manifest.json` / `.md` secara atomik lalu keluar dengan exit code `0` tanpa mem-bind port HTTP server.
+
 ## [1.11.1] - 2026-12-22
 
 ### ✨ Header `kind` pada `PakemManifest`, Penyelarasan Feature & Paritas i18n

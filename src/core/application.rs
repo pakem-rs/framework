@@ -680,6 +680,10 @@ impl Application {
     }
 
     pub async fn serve(self, addr: &str) {
+        #[cfg(feature = "manifest")]
+        if maybe_export_manifest_from_env_or_args() {
+            return;
+        }
         let bind_addr = resolve_bind_addr(addr);
         println!("🌐 Listening on http://{}", bind_addr);
         let router = self.prepare_router().await;
@@ -689,11 +693,71 @@ impl Application {
 
     /// Jalankan aplikasi menggunakan `tokio::net::TcpListener` yang sudah di-bind (dipakai mode Desktop `wry`).
     pub async fn serve_listener(self, listener: tokio::net::TcpListener) {
+        #[cfg(feature = "manifest")]
+        if maybe_export_manifest_from_env_or_args() {
+            return;
+        }
         if let Ok(local) = listener.local_addr() {
             println!("🌐 Listening on http://{}", local);
         }
         let router = self.prepare_router().await;
         Server::start_listener(listener, router).await;
+    }
+}
+
+#[cfg(feature = "manifest")]
+fn maybe_export_manifest_from_env_or_args() -> bool {
+    if let Ok(out) = std::env::var("PAKEM_EXPORT_MANIFEST") {
+        let out = out.trim();
+        if !out.is_empty() {
+            let format = std::env::var("PAKEM_EXPORT_FORMAT").unwrap_or_else(|_| "json".into());
+            let pretty = std::env::var("PAKEM_EXPORT_PRETTY")
+                .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+            let is_md = format.eq_ignore_ascii_case("md") || format.eq_ignore_ascii_case("markdown");
+            return run_manifest_export_and_report(".", out, is_md, pretty);
+        }
+    }
+
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--manifest") {
+        let is_md = args.iter().any(|a| a == "--md");
+        let pretty = args.iter().any(|a| a == "--pretty");
+        let out = args
+            .windows(2)
+            .find(|w| w[0] == "--out")
+            .map(|w| w[1].as_str())
+            .unwrap_or(if is_md {
+                "pakem-manifest.md"
+            } else {
+                "pakem-manifest.json"
+            });
+        return run_manifest_export_and_report(".", out, is_md, pretty);
+    }
+
+    false
+}
+
+#[cfg(feature = "manifest")]
+fn run_manifest_export_and_report(
+    project_root: &str,
+    out: &str,
+    is_md: bool,
+    pretty: bool,
+) -> bool {
+    let res = if is_md {
+        crate::manifest::export_manifest_markdown(project_root, out)
+    } else {
+        crate::manifest::export_manifest_json(project_root, out, pretty)
+    };
+    match res {
+        Ok(path) => {
+            println!("✅ Manifest exported to {}", path.display());
+            true
+        }
+        Err(e) => {
+            eprintln!("❌ Failed to export manifest: {e}");
+            std::process::exit(1);
+        }
     }
 }
 
@@ -765,4 +829,38 @@ pub async fn db_guard(
     // let is_api = ErrorController::is_api_request(&req);
     // ErrorController::render_db_error(&state, &error_msg, is_api).into_response()
     axum::response::Html(format!("<h1>Database Error</h1><p>{}</p>", error_msg)).into_response()
+}
+
+#[cfg(all(test, feature = "manifest"))]
+mod manifest_export_tests {
+    use super::Application;
+
+    #[tokio::test]
+    async fn serve_exports_manifest_and_exits_without_binding_http() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let rel = format!("target/test_manifest_{nanos}.json");
+        let full = std::path::Path::new(".").join(&rel);
+        let _ = std::fs::create_dir_all("target");
+
+        unsafe {
+            std::env::set_var("PAKEM_EXPORT_MANIFEST", &rel);
+            std::env::set_var("PAKEM_EXPORT_FORMAT", "json");
+            std::env::set_var("PAKEM_EXPORT_PRETTY", "1");
+        }
+
+        Application::new().serve("127.0.0.1:0").await;
+
+        unsafe {
+            std::env::remove_var("PAKEM_EXPORT_MANIFEST");
+            std::env::remove_var("PAKEM_EXPORT_FORMAT");
+            std::env::remove_var("PAKEM_EXPORT_PRETTY");
+        }
+
+        let content = std::fs::read_to_string(&full).expect("manifest file should be created");
+        let _ = std::fs::remove_file(&full);
+        assert!(content.contains("\"kind\": \"pakem-app-manifest\""));
+    }
 }

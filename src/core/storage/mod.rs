@@ -1,3 +1,15 @@
+//! # `pakem::storage` (`Beta`)
+//!
+//! Abstraksi penyimpanan berkas terpadu untuk beban kerja *on-premise* (disk lokal sebagai
+//! standar utama) maupun object storage opsional (`s3` via fitur `http-client` / masa depan `storage-s3`).
+//!
+//! ## Pemisahan Disk Publik vs Privat
+//! - **Disk `public`** (`storage/app/public`, diekspos pada `/storage/...`): hanya untuk aset non-sensitif
+//!   (logo, thumbnail katalog, lampiran publik).
+//! - **Disk `private`** (`LocalStorage::private("storage/app/private")`, tanpa route statis): wajib untuk
+//!   dokumen medis pasien, KTP, slip gaji, dan dokumen koperasi; hanya disajikan lewat handler
+//!   terautentikasi (`#[authorize]` / `#[can]`) atau URL sementara bertanda tangan (`temporary_url`).
+
 pub mod local;
 #[cfg(feature = "http-client")]
 pub mod s3;

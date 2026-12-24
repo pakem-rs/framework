@@ -14,6 +14,7 @@ pakem-orm = ">=0.8.0, <0.9.0"
 pakem-derive = ">=1.6.0, <2.0.0"
 pakem-blade = ">=1.5.0, <2.0.0"
 canting = ">=1.8.0, <2.0.0"
+# Catatan drift lokal: pakem-live lokal saat ini berada di 1.0.5 (belum di-bump paksa ke >=1.0.6)
 pakem-live = ">=1.0.6, <2.0.0"
 indonesian-script = ">=0.1.2, <0.2.0"
 

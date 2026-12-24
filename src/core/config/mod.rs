@@ -59,7 +59,7 @@ impl ConfigManager {
             _ => default,
         }
     }
-    /// Membangun DATABASE_URL dari variabel DB_* ala Laravel atau mengambil langsung dari DATABASE_URL.
+    /// Membangun `DATABASE_URL` dari variabel `DB_*` atau mengambil langsung dari `DATABASE_URL`.
     pub fn get_db_url(&self) -> String {
         // 1. Jika DATABASE_URL sudah ada di .env secara eksplisit dan valid, gunakan itu (prioritas).
         if let Some(explicit) = self.get("DATABASE_URL") {
@@ -88,7 +88,7 @@ impl ConfigManager {
             }
         }
 
-        // 2. Format dinamis ala Laravel (DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD)
+        // 2. Format terpisah (DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD)
         let raw_conn = self.get_or("DB_CONNECTION", "sqlite");
         let connection = if raw_conn.trim().is_empty() {
             "sqlite".to_string()

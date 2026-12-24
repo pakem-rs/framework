@@ -742,7 +742,7 @@ impl Request {
         self.headers.get(name).and_then(|v| v.to_str().ok())
     }
 
-    /// Cek apakah client meminta response berformat JSON (ala Laravel $request->wantsJson()).
+    /// Cek apakah client meminta response berformat JSON.
     /// Memeriksa header Accept untuk 'application/json' atau '*/*'.
     pub fn wants_json(&self) -> bool {
         if let Some(accept) = self.header("accept") {
@@ -762,7 +762,7 @@ impl Request {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    //  PARAMETER & QUERY HELPERS (ALA LARAVEL $request->...)
+    //  PARAMETER & QUERY HELPERS
     // ─────────────────────────────────────────────────────────────────────────
 
     /// Ambil nilai path parameter (misal: :id pada route /api/contacts/:id).
@@ -800,7 +800,7 @@ impl Request {
         extract_per_page(&self.uri, default_per_page)
     }
 
-    /// Shortcut mengambil tuple (page, per_page) untuk paginasi instan ala Laravel.
+    /// Shortcut mengambil tuple `(page, per_page)` untuk paginasi instan.
     /// Default per_page adalah 10 jika tidak ditentukan di URL (?page=1&per_page=10).
     pub fn pagination(&self) -> (usize, usize) {
         (self.page(), self.per_page(10))
@@ -875,7 +875,7 @@ impl Request {
         resp_unprocessable(errors, message)
     }
 
-    /// Mengembalikan response JSON data paginasi bergaya Laravel:
+    /// Mengembalikan response JSON data paginasi terstruktur:
     /// `{ "success": true, "data": [...], "meta": { "total": ..., "current_page": ..., "last_page": ..., "per_page": ... } }`
     pub fn paginate<T: serde::Serialize>(&self, paginator: crate::database::orm::LengthAwarePaginator<T>) -> PakemResult {
         resp_paginate(paginator)

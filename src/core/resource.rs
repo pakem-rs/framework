@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 pub trait JsonResource {
     fn to_json(&self) -> Value;
 
-    /// Membungkus hasil transformasi ke dalam object "data" (standar Laravel/JSON:API).
+    /// Membungkus hasil transformasi ke dalam object `"data"` (standar JSON:API Pakem).
     fn to_response(&self) -> Response {
         Json(json!({
             "data": self.to_json()

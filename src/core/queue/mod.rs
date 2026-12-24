@@ -1,3 +1,40 @@
+//! # `pakem::queue` & Spesifikasi Transactional Outbox (`Experimental` / `Beta`)
+//!
+//! Dirancang untuk server *on-premise* (rumah sakit, koperasi, UKM) tanpa ketergantungan wajib Redis:
+//! seluruh pekerjaan latar belakang dan *transactional outbox* disimpan di `DatabaseKind` aktif
+//! (SQLite, PostgreSQL, MySQL, atau SQL Server).
+//!
+//! ## 1. Skema Tabel `pakem_outbox` per `DatabaseKind`
+//! - **SQLite**: `id INTEGER PRIMARY KEY AUTOINCREMENT`, `idempotency_key TEXT NOT NULL UNIQUE`,
+//!   `job_name TEXT NOT NULL`, `payload TEXT NOT NULL`, `request_id TEXT NULL`, `status TEXT NOT NULL DEFAULT 'pending'`,
+//!   `attempts INTEGER NOT NULL DEFAULT 0`, `max_attempts INTEGER NOT NULL DEFAULT 5`,
+//!   `available_at DATETIME NOT NULL`, `last_error TEXT NULL`, `failed_at DATETIME NULL`, `created_at DATETIME NOT NULL`.
+//! - **PostgreSQL**: `BIGSERIAL PRIMARY KEY`, `idempotency_key VARCHAR(128) NOT NULL UNIQUE`,
+//!   `payload JSONB/TEXT`, `TIMESTAMPTZ` untuk timestamp.
+//! - **MySQL / MariaDB**: `BIGINT AUTO_INCREMENT PRIMARY KEY`, `idempotency_key VARCHAR(128) NOT NULL UNIQUE`,
+//!   `payload LONGTEXT`, `DATETIME(6)`.
+//! - **SQL Server (MSSQL)**: `BIGINT IDENTITY(1,1) PRIMARY KEY`, `idempotency_key NVARCHAR(128) NOT NULL UNIQUE`,
+//!   `payload NVARCHAR(MAX)`, `DATETIME2`.
+//!
+//! ## 2. Kontrak Idempotensi, Retry, Backoff & Dead-Letter
+//! - **`idempotency_key` unik**: penulisan ke `pakem_outbox` dilakukan di dalam transaksi bisnis yang sama
+//!   (`#[transactional]`), memakai `ON CONFLICT DO NOTHING` / `MERGE` sehingga notifikasi WhatsApp atau
+//!   *print job* tidak pernah terkirim ganda.
+//! - **Retry & Exponential Backoff**: setiap kegagalan menaikkan `attempts` dan menggeser `available_at`
+//!   (`min(base * 2^attempts, max_backoff)`).
+//! - **Dead-Letter**: bila `attempts >= max_attempts`, status menjadi `'dead_letter'` dan `failed_at` diisi.
+//!   **PII/Rahasia pada `last_error` wajib disaring/diredaksi** sebelum disimpan agar token, password,
+//!   atau data medis tidak bocor ke tabel log/dead-letter.
+//!
+//! ## 3. Lock Scheduler Multi-Instance (`pakem_scheduler_locks`)
+//! - Untuk cron/scheduler yang berjalan di beberapa instance, worker wajib mengakuisisi baris lease di
+//!   `pakem_scheduler_locks(task_name PK, owner_id, locked_until)` secara atomik (`WHERE locked_until < NOW()`)
+//!   sebelum mengeksekusi tugas.
+//!
+//! ## 4. Propagasi `request_id`
+//! - Handler HTTP menyisipkan `request_id` (`pakem::request_id`) ke kolom `pakem_outbox.request_id` /
+//!   metadata payload sehingga worker dapat menelusuri akar request pada log terstruktur.
+
 use crate::core::application::AppState;
 use async_trait::async_trait;
 use serde_json::Value;

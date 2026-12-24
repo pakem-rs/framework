@@ -890,7 +890,7 @@ impl Model for User {
     let readme = format!(
         r#"# ⚡ Welcome to Your New Pakem Project: {}
 
-Congratulations! You have successfully scaffolded a fresh project with the **Pakem Framework** — the highly ergonomic, high-performance web framework designed for developers who love the speed & memory-safety of **Rust** mixed with the clean, elegant MVC patterns of **Laravel**.
+Congratulations! You have successfully scaffolded a fresh project with the **Pakem Framework** — a full-stack, on-premise-ready web framework for **Rust** with simple conventions, strong safety, and AI-era tooling.
 
 ---
 
@@ -996,7 +996,7 @@ Enjoy building something incredibly fast, secure, and beautiful with **Pakem**!
 
 ## 3. Blade View (`resources/views/*.blade.rs`)
 - Gunakan sintaks konsisten **tanpa `$`** ala Rust (`{{ title }}`, `{{ item.name }}`, `@foreach(items as item)`, `@if(is_active)`, `{{ nominal | rupiah }}`).
-- Tanda `$` (`{{ $title }}`) bersifat **opsional** dan tetap didukung jika ingin gaya PHP/Laravel.
+- Tanda `$` (`{{ $title }}`) bersifat **opsional** dan tetap didukung untuk kompatibilitas template lama.
 - Form `POST` wajib menyertakan `@csrf` (dan `@method('PUT')` / `@method('DELETE')` untuk update/hapus).
 "#;
     fs::write(base.join("AGENTS.md"), agents_md).ok();

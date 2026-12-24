@@ -18,20 +18,38 @@ impl LocalStorage {
         }
     }
 
+    /// Buat disk **private** (tanpa route publik; hanya boleh diakses lewat handler terautentikasi
+    /// atau signed URL sementara). Cocok untuk dokumen medis, KTP, dan berkas koperasi.
+    pub fn private(root: &str) -> Self {
+        Self::new(root, "")
+    }
+
     /// Kembalikan root directory penyimpanan lokal.
     pub fn root(&self) -> &std::path::Path {
         &self.root
     }
 
-    /// Memastikan path yang diminta aman dan berada di dalam root directory (anti directory traversal).
+    /// Memastikan path yang diminta aman dan berada di dalam root directory (anti directory traversal & null byte).
     fn safe_path(&self, path: &str) -> Result<PathBuf, String> {
+        if path.contains('\0') {
+            return Err("Invalid path: null byte detected".to_string());
+        }
         let clean = path.trim_start_matches('/').trim_start_matches('\\');
-        if clean.contains("..") {
-            return Err("Invalid path: directory traversal attempt detected".to_string());
+        if clean.is_empty() {
+            return Err("Invalid path: empty storage path".to_string());
         }
 
-        let full_path = self.root.join(clean);
-        Ok(full_path)
+        let rel = std::path::Path::new(clean);
+        for comp in rel.components() {
+            match comp {
+                std::path::Component::Normal(_) => {}
+                _ => {
+                    return Err("Invalid path: directory traversal attempt detected".to_string());
+                }
+            }
+        }
+
+        Ok(self.root.join(rel))
     }
 }
 

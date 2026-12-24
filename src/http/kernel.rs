@@ -14,7 +14,7 @@ impl HttpKernel {
         router.layer(from_fn(crate::http::middleware::security_headers))
     }
 
-    /// Middleware Groups (seperti 'web' atau 'api' di Laravel).
+    /// Middleware Groups (seperti `web` atau `api` pada konfigurasi HTTP Pakem).
     pub fn middleware_groups(&self, router: Router<AppState>, group: &str) -> Router<AppState> {
         match group {
             "web" => {

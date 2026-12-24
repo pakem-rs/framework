@@ -159,7 +159,7 @@ pub mod prelude {
     pub use async_trait;
     pub use sqlx;
     pub use serde_json;
-pub use serde_urlencoded;
+    pub use serde_urlencoded;
 }
 
 pub use pakem_derive::{pakem_form, PakemModel};
@@ -209,45 +209,53 @@ pub mod __private {
     #[cfg(feature = "manifest")]
     pub use pakem_blade::diagnostic::InputType;
     pub use serde_json;
-pub use serde_urlencoded;
+    pub use serde_urlencoded;
 }
 
 #[cfg(feature = "sqlite")]
+#[doc(hidden)]
 #[macro_export]
 macro_rules! __pakem_if_sqlite {
     ($($tt:tt)*) => { $($tt)* };
 }
 #[cfg(not(feature = "sqlite"))]
+#[doc(hidden)]
 #[macro_export]
 macro_rules! __pakem_if_sqlite {
     ($($tt:tt)*) => {};
 }
 
 #[cfg(feature = "postgres")]
+#[doc(hidden)]
 #[macro_export]
 macro_rules! __pakem_if_postgres {
     ($($tt:tt)*) => { $($tt)* };
 }
 #[cfg(not(feature = "postgres"))]
+#[doc(hidden)]
 #[macro_export]
 macro_rules! __pakem_if_postgres {
     ($($tt:tt)*) => {};
 }
 
+#[doc(hidden)]
 #[macro_export]
 macro_rules! __pakem_if_pg_fast {
     ($($tt:tt)*) => {};
 }
 
 #[cfg(feature = "mysql")]
+#[doc(hidden)]
 #[macro_export]
 macro_rules! __pakem_if_mysql {
     ($($tt:tt)*) => { $($tt)* };
 }
 #[cfg(not(feature = "mysql"))]
+#[doc(hidden)]
 #[macro_export]
 macro_rules! __pakem_if_mysql {
     ($($tt:tt)*) => {};
 }
 
+#[doc(hidden)]
 pub use pakem_orm::{__pakem_if_any_fallback, __pakem_if_not_any_fallback};

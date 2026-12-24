@@ -120,7 +120,7 @@ use serde::{{Deserialize, Serialize}};
 use serde_json::Value;
 
 /// Komponen Reaktif Pakem Live: {name}
-/// Mendukung Tri-Dialect: `kilat:*` (Indonesia), `live:*` (Universal), `wire:*` (Laravel Legacy).
+/// Mendukung Tri-Dialect: `kilat:*` (Indonesia), `live:*` (Universal), `wire:*` (legacy alias).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct {name} {{
     pub count: i32,

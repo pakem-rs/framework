@@ -10,7 +10,7 @@ pub mod rbac;
 pub use blacklist::TokenBlacklist;
 pub use rbac::{HasRolesAndPermissions, Role, Permission};
 
-/// Hash Facade ala Laravel — Mendukung Tri-Layer Hashing (Layer 0 Sandi A-N) & Multi-Framework Migration
+/// Hash Facade — Mendukung Tri-Layer Hashing (Layer 0 Sandi A-N) & Multi-Dialect Legacy Migration
 pub struct Hash;
 
 impl Hash {

@@ -5,6 +5,8 @@
 
 Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent (Antigravity, Cursor, Copilot, dsb.) dan developer manusia yang menulis, memperbarui, atau melakukan porting kode pada proyek Pakem Framework (`pakem-rs`).
 
+> **Aturan Agen AI:** Gunakan API kanonik Rust milik Pakem secara langsung (`Request`, `PakemResult`, `PakemModel`, `canting doctor`, `canting manifest --context`); jangan mengasumsikan konvensi PHP/MVC atau menghasilkan pola yang tidak terverifikasi.
+
 ---
 
 ## 🏛️ 1. Prinsip Utama Desain Kode
@@ -12,7 +14,7 @@ Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent 
 1. **Productivity & Clarity**: Sintaks harus ekspresif, ringkas, bersih (_human-readable_), dan deklaratif. Hindari kode bertele-tele (_boilerplate_) yang menghambat kecepatan berpikir developer.
 2. **Rust Raw Speed & Safety**: Menggunakan Tokio async runtime, Axum engine, dan zero-cost abstractions tanpa Garbage Collector.
 3. **Convention over Configuration (Pakem)**: Menghadirkan _Batteries-Included Framework_ di mana ORM, Blade view, autentikasi, router, WebSocket, scheduler, dan queue sudah terintegrasi secara harmonis.
-4. **Artisan Tooling (Canting)**: CLI `canting` mempermudah seluruh kebutuhan scaffolding, migrasi, dan pengujian.
+4. **Canting CLI Toolchain**: CLI `canting` mempermudah seluruh kebutuhan scaffolding, migrasi, diagnostik (`doctor`), dan konteks AI (`manifest --context`).
 
 ---
 
@@ -82,11 +84,11 @@ Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent 
 
 ---
 
-## 🗄️ 3. Rules untuk Model & ORM (`src/app/models/`) — Eloquent-First
+## 🗄️ 3. Rules untuk Model & ORM (`src/app/models/`) — PakemModel-First
 
-> **Kebijakan Utama Akses Data (Eloquent vs Query Builder):**
+> **Kebijakan Utama Akses Data (PakemModel vs Query Builder):**
 >
-> 1. **Selalu utamakan Eloquent (`PakemModel`)** sebagai standar utama pembuatan CRUD, starter, dan aplikasi bisnis agar kode ekspresif, aman, dan mudah dirawat.
+> 1. **Selalu utamakan `PakemModel`** sebagai standar utama pembuatan CRUD, starter, dan aplikasi bisnis agar kode ekspresif, aman, dan mudah dirawat.
 > 2. **Gunakan Query Builder (`DB::table("...")` / `NativeQueryBuilder`)** hanya jika membutuhkan **kecepatan super** (zero-overhead / bulk analytical queries) atau query SQL kustom yang kompleks.
 
 1. **Macro Derivation**:
@@ -104,7 +106,7 @@ Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent 
    }
    ```
 2. **Fluent Query Builder**:
-   Gunakan query builder yang lancar ala Laravel:
+   Gunakan query builder deklaratif milik Pakem:
    ```rust
    let active_users = User::query(req.db())
        .where_eq("is_active", true)
@@ -139,7 +141,7 @@ Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent 
    User::factory().count(50).state(|u| u.is_active = true).create(req.db()).await?;
    ```
 
-6. **Pola Standar Pembuatan CRUD Lengkap (Eloquent + Controller + View)**:
+6. **Pola Standar Pembuatan CRUD Lengkap (`PakemModel` + Controller + View)**:
    Saat AI atau developer membuat fitur CRUD baru (baik di proyek baru/starter maupun modul baru), ikuti pola baku berikut:
    - **Model (`PakemModel`)**: Definisikan struct dengan `#[derive(Debug, Serialize, Deserialize, Clone, Default, PakemModel)]` dan `#[table("...")]` (`FromRow` sudah otomatis di-generate oleh `PakemModel`).
    - **Controller (`req: Request -> PakemResult`)**:
@@ -159,7 +161,7 @@ Dokumen ini adalah pedoman mutlak (**Rules & Standards**) bagi seluruh AI Agent 
 1. **Pure Native Blade (Konsisten Tanpa `$`, Opsional `$`)**:
    - File template bertipe `.blade.rs` dan disimpan di bawah folder `resources/views/`.
    - **Gaya Utama (Rust-style tanpa `$`)**: Tulis variabel dan ekspresi tanpa `$` agar konsisten dengan Controller (`{{ title }}`, `{{ user.name }}`, `@if(is_active)`).
-   - **Kompatibilitas PHP-style**: Tanda `$` (`{{ $title }}`) bersifat **opsional** dan tetap didukung penuh jika developer lebih nyaman dengan gaya PHP/Laravel.
+   - **Kompatibilitas sintaks `$`**: Tanda `$` (`{{ $title }}`) bersifat **opsional** dan tetap didukung untuk kompatibilitas template lama.
    - Hindari logika bisnis berat di dalam view. View hanya bertugas untuk presentasi data.
 2. **Pewarisan Layout**:
    - Selalu gunakan `@extends('layouts.app')`, `@section('content')`, dan `@yield('content')`.

@@ -1,6 +1,6 @@
-# 📚 Dokumentasi Resmi Pakem Framework (v0.5.0)
+# 📚 Dokumentasi Resmi Pakem Framework (v1.12.0)
 
-> *"Look like Laravel, Run at Rust Speed. Menghadirkan Developer Experience termanis dengan performa raw speed, memory safety, dan keamanan tingkat enterprise."*
+> *"Productivity · Performance · Safety · Simplicity — Crafted with Canting Precision, Built Native in Rust. Menenun mahakarya perangkat lunak modern dengan ketelitian canting dan konvensi pakem berkecepatan native Rust."*
 
 Selamat datang di pusat dokumentasi resmi **Pakem Framework**! Dokumentasi ini disusun secara berseri (*per episode/modul*) agar mudah dipahami, terstruktur secara profesional, dan mencakup seluruh fitur framework dari instalasi hingga deployment produksi berskala enterprise.
 
@@ -25,25 +25,32 @@ Klik tautan di bawah untuk mempelajari setiap modul secara mendalam:
 | **11** | [**Observabilitas & Pakem Telescope**](./11_observabilitas_dan_telescope.md) | Dasbor pemantauan `/pakem/telescope`, request logger, query tracer, exception viewer, health checks `/up`, dan Tab Sandbox Metrics. |
 | **12** | [**Deployment & DevOps**](./12_deployment_dan_devops.md) | Kompilasi produksi `cargo build --release`, Dockerfile multi-stage (`make:docker`), reverse proxy Nginx (`make:nginx`), Supervisor daemon (`make:supervisor`), dan backup otomatis. |
 | **13** | [**Pakem Live (Reactive UI)**](./13_pakem_live_server_driven_ui.md) | Server-Driven Reactive UI ala Livewire/LiveView, Tri-Dialect (`kilat:*`, `live:*`, `wire:*`), Idiomorph DOM Morphing, Two-way Binding, dan `canting make:live`. |
-| **14** | [**Pakem Aurora Starter Kit**](./14_pakem_aurora_starter_kit.md) | Official starter kit autentikasi & dashboard elegan dengan Pure Native Blade + Tailwind CSS (`canting aurora:install`), Zero-JS bloat, respons sub-0.5ms. |
-| **15** | [**Enterprise Security & Zero-Panic Safety**](./15_enterprise_security_dan_zero_panic.md) | Global Zero-Panic Error Boundary (`catch_unwind`), Anti Brute-Force Lockout Cache (Moka), Granular RBAC (`@can`, `@role`), Constant-Time Eq, OWASP Headers, ISO 27001 Audit Trail. |
-| **16** | [**Whitepaper Benchmark & Performa Resmi**](./16_benchmark_dan_performance_whitepaper.md) | Data pengujian riil Throughput 118.000+ RPS, latensi sub-milidetik, konsumsi RAM hemat 15-38MB vs Laravel Octane, Express.js, dan FastAPI. |
-| **17** | [**Universal Storage & Redis Multi-Driver Suite**](./17_universal_storage_dan_redis_suite.md) | Universal Storage Facade (AWS S3, MinIO, R2, Local), Presigned URL SigV4, Distributed Redis Cache, Redis Streams Queue, dan Echo Redis Broadcaster. |
+| **14** | [**Pakem Aurora Starter Kit**](./14_pakem_aurora_starter_kit.md) | Official starter kit autentikasi & dashboard elegan dengan Pure Native Blade + Tailwind CSS (`canting aurora:install`), Zero-JS bloat, SSR ringan. |
+| **15** | [**Enterprise Security & Panic Recovery**](./15_enterprise_security_dan_zero_panic.md) | Panic Recovery best-effort (`catch_unwind`), Anti Brute-Force Lockout Cache (Moka), Granular RBAC (`@can`, `@role`), Constant-Time Eq, OWASP Headers, Audit Log kepatuhan. |
+| **16** | [**Whitepaper Benchmark & Performa Resmi**](./16_benchmark_dan_performance_whitepaper.md) | Data pengujian terukur: ~61.390 RPS (minimal) & ~7.365 RPS (full-stack + DB) vs Axum polos, Actix-web, dan Laravel Octane. |
+| **17** | [**Universal Storage & Redis Suite**](./17_universal_storage_dan_redis_suite.md) | Universal Storage Facade (AWS S3, MinIO, R2, Local), Presigned URL SigV4, Distributed Redis Cache, Redis Streams Queue, dan Echo Redis Broadcaster. |
 | **18** | [**API-First Suite, Swagger UI & Fluent Testing Kit**](./18_api_first_openapi_swagger_dan_testing_kit.md) | Route OpenAPI v3 metadata, auto Swagger UI (`/docs/swagger`), CLI `route:openapi`, `export:postman`, and `TestApp` Fluent HTTP assertions. |
 | **19** | [**Advanced Eloquent, Model Observers & Seeding**](./19_advanced_eloquent_model_observers_dan_seeding.md) | Model Lifecycle Events (`ModelLifecycle`, `Observer<T>`), `AutoSlug`, `AutoHash`, Dedicated Seeder Runner (`db:seed --class`), Audit Trail (`Audit`), dan Query Builder `chunk` & `update_or_create`. |
-| **20** | [**Canting Tinker (Interactive CLI REPL)**](./20_canting_tinker.md) | Konsol terminal interaktif `canting tinker`, autocompletion, persistent history, evaluasi Eloquent Model, Query Builder, Raw SQL, dan helper facades. |
+| **20** | [**Pakem Tinker (Interactive CLI REPL)**](./20_canting_tinker.md) | Konsol terminal interaktif `canting tinker`, autocompletion, persistent history, evaluasi Eloquent Model, Query Builder, Raw SQL, dan helper facades. |
 | **21** | [**Dynamic WASM Plugins & Hot-Reloading**](./21_wasm_plugins_hot_reload.md) | WebAssembly sandbox runtime (`wasmi 2.0`), zero-downtime hot-reloading otomatis, lifecycle hooks (`OnRequest`, `BeforeSave`, `AfterResponse`), metrics dashboard, dan `canting plugin:reload`. |
 | **22** | [**AI-Ready Architecture & Agent Skills**](./22_ai_agent_context_and_skills.md) | Universal AI context auto-scaffolding (`AGENTS.md`, `.cursorrules`, Copilot, Claude), `make:ai-context`, `make:ai-skill`, Reverse-Engineer skill, dan native LLM facade (`Ai::gemini()`, `Ai::openai()`, `Ai::claude()`). |
 | **23** | [**Pakem Hardware Bridge**](./23_pakem_hardware_bridge.md) | WebAssembly & WebUSB/WebSerial client bridge untuk Printer Thermal (ESC/POS), Barcode Scanner (EAN-13), Fingerprint Biometrik, dan Camera Scanner. |
 | **24** | [**Pakem Desktop Compilation Engine**](./24_pakem_desktop_engine.md) | Single executable standalone native desktop GUI application (.exe di Windows, Linux binary, macOS), `desktop.toml`, `canting desktop:run`, dan `canting desktop:build`. |
+| **25** | [**Polyglot System Cloning Suite**](./25_polyglot_system_cloning.md) | Reverse-cloning skema database (`canting clone:db`) dan OpenAPI/Swagger (`canting clone:api`) menjadi Model, Migrasi, Relasi, dan Controller Pakem. |
+| **26** | [**Tutorial Proyek: KontakManajer**](./26_tutorial_contact_manager.md) | Tutorial lengkap membangun aplikasi autentikasi, CRUD, validasi, upload gambar, dan Blade dari nol dengan `PakemResult`. |
+| **27** | [**Memahami Konsep Rust di Balik Pakem**](./27_memahami_konsep_rust.md) | Penjelasan `Result`, `?`, ownership, async/await, dan pola penulisan handler Pakem untuk developer PHP/JS. |
+| **28** | [**Manifest, `canting doctor` & Server MCP**](./28_manifest_doctor_dan_mcp.md) | Ekspor `pakem-manifest.json` (`canting manifest`), audit kesehatan aplikasi (`canting doctor`), dan integrasi AI Agent (`canting mcp`). |
+| **29** | [**Trait, Helper & Macro Rust di Pakem**](./29_trait_helper_dan_macro_rust.md) | Memahami trait inti (`HealthCheck`, `RowsExt`, `IntoReply`), helper bawaan (`pakem::helpers`), dan macro Phase 9/10. |
+| **📖** | [**Buku Resep (PHP / JS → Pakem)**](./recipes.md) | 12 resep harian (nomor urut, `Number::format`, `Search`, `date_iso`, `rupiah`, `terbilang`, `RowsExt`) lengkap dengan padanan PHP & JS. |
+| **📚** | [**Kamus Rust & Cheat Sheet**](./kamus_dan_cheat_sheet.md) | Kamus istilah Rust untuk developer PHP/JS dan tabel padanan cepat ke Pakem Framework. |
 
 ---
 
 ## 🌟 Tiga Pilar Utama Pakem (The 3 Pillars)
 
-1. **⚡ Fast (Rust Raw Speed)**: Dibangun di atas Tokio Async Runtime dan Axum Engine. Zero-cost abstractions, latensi respons sub-milidetik (< 0.5ms), dan penggunaan memori minimal (~15MB RAM).
-2. **🎨 Beauty (Laravel Elegance)**: Sintaksis deklaratif, ekspresif, dan human-readable. Unified `Request` bundle, Fluent Query Builder, Native Blade Template, dan Starter Kit Aurora yang menawan.
-3. **🛡️ Safety (Enterprise Resilience)**: Jaminan keamanan memori dari Rust, Zero-Panic error boundary anti server crash, granular RBAC, serta sertifikasi arsitektur kepatuhan SOC 2 / ISO 27001.
+1. **⚡ Fast (Rust Raw Speed)**: Dibangun di atas Tokio Async Runtime dan Axum 0.8 Engine. Zero-cost abstractions, throughput hingga ~61.390 RPS (minimal) dan ~7.365 RPS (full-stack + DB) pada uji lokal.
+2. **🎨 Beauty (Pakem Elegance)**: Sintaksis deklaratif, ekspresif, dan human-readable yang lahir dari konvensi mandiri Pakem — Unified `Request` bundle, `PakemResult`, Fluent Query Builder (`pakem-orm`), Native Blade Template, dan Starter Kit Aurora.
+3. **🛡️ Safety (Enterprise Resilience)**: Jaminan keamanan memori dari Rust, panic recovery best-effort pada handler async, granular RBAC, serta audit log untuk membantu kontrol kepatuhan (seperti SOC 2 / ISO 27001).
 
 ---
 

@@ -9,7 +9,7 @@
   <em>Crafted with Canting Precision, Built Native in Rust.</em>
 </p>
 
-> **English Summary:** **Pakem** is a native Rust fullstack web framework built on **Tokio** and **Axum 0.8**. Adopting high-productivity conventions (*Pakem*) solved through native Rust design—featuring typed async ORM (`pakem-orm`), AST template engine (`pakem-blade`), `canting` CLI, dual Session/JWT auth, RBAC router middleware, queues, and WebSockets. See [pakem.my.id](https://pakem.my.id/) for full documentation, [docs.rs/pakem](https://docs.rs/pakem) for API docs, and [SECURITY.md](./SECURITY.md) for vulnerability reporting.
+> **English Summary:** **Pakem** is a native Rust fullstack web framework built on **Tokio** and **Axum 0.8** (**MSRV: Rust `1.85`**, `edition = "2024"`). Adopting high-productivity conventions (*Pakem*) solved through native Rust design—featuring typed async ORM (`pakem-orm`), AST template engine (`pakem-blade`), `canting` CLI, dual Session/JWT auth, RBAC router middleware, queues, and WebSockets. See [pakem.my.id](https://pakem.my.id/) for full documentation, [docs.rs/pakem](https://docs.rs/pakem) for API docs, [STABILITY.md](./STABILITY.md) for module stability tiers, and [SECURITY.md](./SECURITY.md) for vulnerability reporting.
 
 <p align="center">
   <a href="https://crates.io/crates/pakem"><img src="https://img.shields.io/crates/v/pakem.svg" alt="Crates.io Version"></a>
@@ -62,7 +62,7 @@ Rust terkenal dengan kecepatan ekstrem dan keamanannya, namun sering kali memili
 - 🔄 **Database & API Cloning Suite (`canting clone:db` & `canting clone:api`)** — Kloning skema database maupun kontrak REST API ke Pakem Framework dalam sekejap tanpa memulai dari nol:
   - `canting clone:api <spec>` — Scaffolding otomatis Rust Models & Axum handlers dari OpenAPI / Swagger JSON/YAML.
   - `canting clone:db <dsn>` — Reverse engineering skema database live (PostgreSQL, MySQL, SQLite, MSSQL) menjadi Model Pakem lengkap dengan relasi `has_many` dan `belongs_to`.
-- 🔐 **Tri-Layer Legacy Auth & Migration** — Transisi login mulus dengan auto-rehash bertahap dari hash lawas (Laravel Bcrypt, CI3 SHA1, MD5) ke **Bcrypt (Cost 12) + HMAC-SHA256 Pepper (`APP_KEY`)**, dilengkapi pre-encoding opsional Sandi A-N serta flag `AUTH_ALLOW_LEGACY_WEAK_HASH=false` untuk menonaktifkan hash lemah pasca-migrasi.
+- 🔐 **Tri-Layer Legacy Auth & Migration** — Transisi login mulus dengan auto-rehash bertahap dari hash lawas (`$2y$`/`$2b$`/`$2a$` Bcrypt, SHA1, MD5) ke **Bcrypt (Cost 12) + HMAC-SHA256 Pepper (`APP_KEY`)**, dilengkapi pre-encoding opsional Sandi A-N serta flag `AUTH_ALLOW_LEGACY_WEAK_HASH=false` untuk menonaktifkan hash lemah pasca-migrasi.
 - 🎨 **Pakem Aurora Starter Kit (`canting aurora:install`)** — Official starter kit autentikasi & dashboard elegan berbasis Pure Native Blade + Tailwind CSS dengan rendering HTML server-side yang ringan.
 - 🛡️ **Enterprise Security & Panic Recovery** — Proteksi crash best-effort pada handler async via `catch_unwind` (bukan pengganti `Result`/`AppError`, tidak menangkap `panic=abort`/stack overflow), granular RBAC (`@can`, `@role`, `req.authorize()`), Anti Brute-Force lockout cache (Moka), constant-time comparison, header keamanan OWASP, dan audit log untuk membantu kontrol kepatuhan (seperti ISO 27001).
 - 📖 **Portal Dokumentasi Resmi** — Tersedia 25 modul dokumentasi komprehensif di [https://pakem.my.id/](https://pakem.my.id/).

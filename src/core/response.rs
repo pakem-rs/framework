@@ -52,7 +52,7 @@ impl<T: Serialize> IntoResponse for ApiResponse<T> {
     }
 }
 
-/// Helper untuk Redirect bergaya Laravel
+/// Helper untuk Redirect fluen dengan dukungan flash session.
 pub struct Redirect {
     path: String,
     flash_success: Option<String>,

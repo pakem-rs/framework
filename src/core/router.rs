@@ -57,7 +57,7 @@ where
             )
         };
 
-        // Otomatis konversi sintaks parameter ala Express/Laravel `:param` menjadi `{param}` bawaan Axum 0.8
+        // Otomatis konversi sintaks parameter `:param` menjadi `{param}` bawaan Axum 0.8
         if combined.contains(':') {
             combined
                 .split('/')
@@ -295,7 +295,7 @@ where
         self
     }
 
-    /// Alias untuk layer agar lebih familiar bagi pengguna Laravel.
+    /// Alias untuk `layer` pada grup/rute Pakem.
     pub fn middleware<L>(self, layer: L) -> Self
     where
         L: tower::Layer<axum::routing::Route> + Clone + Send + Sync + 'static,
@@ -415,7 +415,7 @@ where
         self
     }
 
-    /// Alias untuk `route_layer` agar familiar bagi pengguna Laravel.
+    /// Alias untuk `route_layer` pada rute Pakem.
     pub fn route_middleware<L>(self, layer: L) -> Self
     where
         L: tower::Layer<axum::routing::Route> + Clone + Send + Sync + 'static,

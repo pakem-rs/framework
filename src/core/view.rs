@@ -153,7 +153,7 @@ impl ViewEngine {
     }
 }
 
-/// Helper untuk merender view secara elegan (Laravel-style)
+/// Helper untuk merender view Blade secara fluen.
 pub struct View;
 
 pub struct ViewBuilder {
@@ -167,7 +167,7 @@ impl View {
         ViewBuilder::new(template)
     }
 
-    /// Daftarkan data global yang otomatis tersedia di semua template Blade (ala `View::share` Laravel).
+    /// Daftarkan data global yang otomatis tersedia di semua template Blade.
     pub fn share<T: serde::Serialize>(key: &str, value: T) {
         if let Ok(val) = serde_json::to_value(value) {
             if let Ok(mut map) = SHARED_VIEW_DATA.write() {

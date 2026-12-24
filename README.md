@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <strong>Productivity · Performance · Safety · Simplicity</strong><br>
-  <em>Crafted with Canting Precision, Built Native in Rust.</em>
+  <strong>Konvensi Sederhana · Kecepatan Native Rust · Aman untuk Era AI</strong><br>
+  <em>Full-stack, on-premise-ready web framework for Rust (MSRV 1.85 · Edition 2024).</em>
 </p>
 
-> **English Summary:** **Pakem** is a native Rust fullstack web framework built on **Tokio** and **Axum 0.8** (**MSRV: Rust `1.85`**, `edition = "2024"`). Adopting high-productivity conventions (*Pakem*) solved through native Rust design—featuring typed async ORM (`pakem-orm`), AST template engine (`pakem-blade`), `canting` CLI, dual Session/JWT auth, RBAC router middleware, queues, and WebSockets. See [pakem.my.id](https://pakem.my.id/) for full documentation, [docs.rs/pakem](https://docs.rs/pakem) for API docs, [STABILITY.md](./STABILITY.md) for module stability tiers, and [SECURITY.md](./SECURITY.md) for vulnerability reporting.
+> **English Summary:** **Pakem** is a native Rust full-stack web framework built on **Tokio** and **Axum 0.8** (**MSRV: Rust `1.85`**, `edition = "2024"`) for on-premise and cloud workloads. Featuring typed async ORM (`pakem-orm`), AST template engine (`pakem-blade`), `canting` CLI (`doctor`, `manifest --context`), dual Session/JWT auth, RBAC router middleware, queues, and WebSockets. See [pakem.my.id](https://pakem.my.id/) (ID) or [pakem.my.id/en/](https://pakem.my.id/en/) (EN) for documentation, [docs.rs/pakem](https://docs.rs/pakem) for API docs, [STABILITY.md](./STABILITY.md) for stability tiers, [SECURITY.md](./SECURITY.md) for vulnerability reporting, and [CONTRIBUTING.md](./CONTRIBUTING.md) for contributor guidelines.
 
 <p align="center">
   <a href="https://crates.io/crates/pakem"><img src="https://img.shields.io/crates/v/pakem.svg" alt="Crates.io Version"></a>
@@ -32,7 +32,7 @@ cd toko_online && canting serve
 
 ```text
 toko_online/
-├── Cargo.toml          # pakem 1.11.0 modular + [profile.dev] ramping (~1,26 GB target/)
+├── Cargo.toml          # pakem 1.12.0 modular (MSRV Rust 1.85) + [profile.dev] ramping (~1,26 GB target/)
 ├── .env                # Konfigurasi APP_KEY, DB_CONNECTION (sqlite/postgres/mysql/mssql)
 ├── migrations/         # Skema SQL otomatis
 ├── resources/views/    # Template Pure Native Blade (.blade.rs)
@@ -68,7 +68,7 @@ Rust terkenal dengan kecepatan ekstrem dan keamanannya, namun sering kali memili
 - 📖 **Portal Dokumentasi Resmi** — Tersedia 25 modul dokumentasi komprehensif di [https://pakem.my.id/](https://pakem.my.id/).
 - ⚡ **Supercharged Tokio + Axum Core** — Performa HTTP async tinggi dengan konsumsi resource yang sangat hemat.
 - 🏗️ **Arsitektur MVC Lengkap** — Pembagian layer yang rapi: Controllers, Models, Services, Requests, Views, dan Providers.
-- 🗄️ **Human ORM & Full Native Pool Queries (`pakem-orm 0.7.0` + `pakem-derive 1.6.0`)** — Gunakan `#[derive(PakemModel)]` untuk mendapatkan CRUD otomatis, pagination (`LengthAwarePaginator` & `cursor_paginate`), `agg_counts` (`PublishStats`), `PivotSync` lintas-DB (`sync`, `attach`, `detach`, `find_or_create_by_names`), `TxScope` (`tx_on_commit`/`tx_on_rollback`), `AutoSlug` UTF-8 safe, eager loading, soft deletes, eksekusi Full Native Pool (`MySqlPool`, `PgPool`, `SqlitePool`, `tokio-postgres` via `pg-fast`, `bb8-tiberius` MSSQL) dengan dekoder lenient untuk `u64`, `Decimal`, `NaiveDate`, `NaiveDateTime`, `DateTime<Utc>`, `serde_json::Value`, dan `Option<Vec<u8>>`, kolom bertipe (`User::EMAIL.eq(...)`, `Pegawai::KD_PEGAWAI.cast("VARCHAR(50)")`), kolom BLOB `#[pakem(lazy)]`, serta fitur T-SQL (`top`, `table_hint`, `lock_for_update`, `with_cte`, `outer_apply_sub`, `string_agg`).
+- 🗄️ **Human ORM & Full Native Pool Queries (`pakem-orm 0.8.0` + `pakem-derive 1.6.0`)** — Gunakan `#[derive(PakemModel)]` untuk mendapatkan CRUD otomatis, pagination (`LengthAwarePaginator` & `cursor_paginate`), `agg_counts` (`PublishStats`), `PivotSync` lintas-DB (`sync`, `attach`, `detach`, `find_or_create_by_names`), `TxScope` (`tx_on_commit`/`tx_on_rollback`), `AutoSlug` UTF-8 safe, eager loading, soft deletes, eksekusi Full Native Pool (`MySqlPool`, `PgPool`, `SqlitePool`, `tokio-postgres` via `pg-fast`, `bb8-tiberius` MSSQL) dengan dekoder lenient untuk `u64`, `Decimal`, `NaiveDate`, `NaiveDateTime`, `DateTime<Utc>`, `serde_json::Value`, dan `Option<Vec<u8>>`, kolom bertipe (`User::EMAIL.eq(...)`, `Pegawai::KD_PEGAWAI.cast("VARCHAR(50)")`), kolom BLOB `#[pakem(lazy)]`, serta fitur T-SQL (`top`, `table_hint`, `lock_for_update`, `with_cte`, `outer_apply_sub`, `string_agg`).
 - 💎 **Zero-Ampersand ACID Transactions & Ergonomic `TableQueryBuilder`** — Transaksi database ACID super bersih (`tx.table("accounts").await?` atau `req.table("accounts").await?`) dengan `where_op`, `or_where_*`, `or_where_group`, `where_raw`, `where_date`/`where_year`/`where_month`, chaining multi-kolom `order_by`, `SELECT TOP (n)` / `OFFSET-FETCH` otomatis untuk SQL Server 2012+, preservasi tipe `V: Into<Value>` (`NVARCHAR` vs `BIGINT`), auto-rollback on drop, savepoint bertingkat, dan facade `DB` (`DB::begin`, `DB::transaction`, `DB::raw`, `DB::exec`, `DB::proc`).
 - 🏭 **Model Factory & Faker Engine** — Generator data tiruan (*mock / seeding*) berkecepatan tinggi dengan lokalisasi Indonesia & internasional serta chaining fluen (`User::factory().count(100).create(db).await`).
 - 🔄 **Universal Multi-Database Layer** — Dukungan langsung untuk **PostgreSQL** (`postgres` & `pg-fast`), **MySQL**, **SQLite**, dan **Microsoft SQL Server (MSSQL)** dengan pure-Rust TDS driver (Tiberius — dekode lengkap BLOB/BINARY/IMAGE, DECIMAL, XML, DATETIME2/DATETIMEOFFSET tanpa ODBC), auto-migration runner, serta generator database flag di CLI (`--db`).
@@ -78,7 +78,7 @@ Rust terkenal dengan kecepatan ekstrem dan keamanannya, namun sering kali memili
 - 🛡️ **Pakem Shield Security Scanner (`canting audit`)** — Audit otomatis postur keamanan aplikasi (kekuatan secret, mode debug di produksi, proteksi CSRF form, storage hardening) dengan security scoreboard dan saran perbaikan.
 - 🔐 **Dual Auth Suite** — Autentikasi berbasis **Session** untuk web serta **JWT Bearer Token** untuk API.
 - 🎭 **Pure Native Blade Engine (`pakem-blade 1.5.0`)** — Template engine independen berkecepatan tinggi tanpa runtime eksternal (`.blade.rs`, `.blade`, `.blade.php`, `.html`). Mendukung direktif familiar (`@extends`, `@section`, `@if`, `@foreach`, `@csrf`), zero-copy Arena AST Component Slots (`<x-card>`, `<x-slot:header>`, `@props`), 3-color DFS static analyzer (`Application::verify_views()`), `SafeHtml` anti-XSS, dan pipeline filter (`| rupiah`, `| uppercase`).
-- 🤖 **AI-Friendly Manifest & Opt-In `pakem::flow`** — Ekspor katalog route/request/slot ke `pakem-manifest.json` / `pakem-manifest.md` lewat `canting manifest` (feature `manifest`), serta dukungan workflow deklaratif sandboxed `pakem::flow` (feature opt-in `flow`).
+- 🤖 **AI-Friendly Manifest, Doctor & Opt-In `pakem::flow`** — Ekspor katalog route/request/slot ke `pakem-manifest.json` / `pakem-manifest.md` lewat `canting manifest --context --with-stability --with-doctor` (feature `manifest`), audit proyek read-only `canting doctor --strict`, server `canting mcp`, serta dukungan workflow deklaratif sandboxed `pakem::flow` (feature opt-in `flow`).
 - 🧩 **WASM Native Hybrid Plugin Engine** — Eksekusi plugin pihak ketiga terisolasi dalam sandbox WebAssembly (`wasmi 2.0`) yang aman dari crash memori dan terpantau di Telescope.
 - 🇮🇩 **Indonesian Script (.is) Runtime** — Bahasa skrip berorientasi logika bisnis berbasis bahasa Indonesia natural (`fungsi`, `jika`, `selama`) yang dieksekusi langsung oleh backend Pakem.
 - 📡 **Pakem Echo (WebSocket Broadcaster)** — Broadcasting event real-time dengan channel authorization (Public, Private, Presence) dan verifikasi JWT.
@@ -118,7 +118,7 @@ canting --help
 # Memperbarui binary Canting CLI ke rilis terbaru
 canting upgrade
 
-# Memperbarui dependensi Cargo proyek (tampilan diff ala Composer)
+# Memperbarui dependensi Cargo proyek dengan ringkasan diff terstruktur
 canting update
 canting update --pakem-only
 ```
@@ -451,9 +451,11 @@ Untuk berkontribusi atau mengembangkan ekosistem Pakem Framework secara lokal, l
 pakem-workspace/
 ├── .cargo/
 │   └── config.toml      ← [patch.crates-io] mengarah ke folder lokal
-├── pakem-macros/        ← Procedural macros (PakemModel, pakem_form)
+├── pakem-derive/        ← Procedural macros (PakemModel, #[controller], #[request])
+├── pakem-orm/           ← Standalone multi-dialect async ORM
 ├── pakem-blade/         ← Pure Native Blade template engine
 ├── pakem-live/          ← Reactive component & WebSocket engine
+├── indonesia-script/    ← Indonesian Script (.is) compiler
 ├── framework/           ← Core crate (`pakem`)
 ├── canting/             ← CLI toolchain (`canting`)
 └── pakem/               ← Starter kit aplikasi (`pakem-app`)
@@ -463,10 +465,12 @@ Isi `.cargo/config.toml` di folder induk:
 
 ```toml
 [patch.crates-io]
-pakem        = { path = "framework" }
-pakem-macros = { path = "pakem-macros" }
-pakem-blade  = { path = "pakem-blade" }
-pakem-live   = { path = "pakem-live" }
+pakem             = { path = "framework" }
+pakem-orm         = { path = "pakem-orm" }
+pakem-derive      = { path = "pakem-derive" }
+pakem-blade       = { path = "pakem-blade" }
+pakem-live        = { path = "pakem-live" }
+indonesian-script = { path = "indonesia-script" }
 ```
 
 Dengan konfigurasi ini, `cargo check`, `cargo test`, dan `cargo run` di setiap sub-proyek akan otomatis memakai kode sumber lokal tanpa perlu mengubah `Cargo.toml` masing-masing crate.
@@ -495,9 +499,13 @@ cargo test --test production_features_test
 
 ## 📜 Dokumen Panduan & Riwayat Rilis
 
-- 🤖 **[AGENTS.md](./AGENTS.md)** — Pedoman arsitektur dan aturan baku penulisan kode (*Pakem Coding Standards: Productivity · Performance · Safety · Simplicity*) untuk AI Agent & developer.
-- 🔐 **[SECURITY.md](./SECURITY.md)** — Kebijakan pelaporan kerentanan keamanan (*responsible disclosure*) dan praktik terbaik produksi.
+- 🤖 **[AGENTS.md](./AGENTS.md)** — Pedoman arsitektur dan aturan baku penulisan kode (*Simple Conventions, Native Rust Speed, Safe for the AI Era*) untuk AI Agent & developer.
+- 🛡️ **[STABILITY.md](./STABILITY.md)** — Kebijakan tier stabilitas modul (`Stable`/`Beta`/`Experimental`), MSRV (`Rust 1.85`), dan aturan deprekasi.
+- 🔐 **[SECURITY.md](./SECURITY.md)** — Kebijakan pelaporan kerentanan keamanan (*responsible disclosure*), hardening storage, dan praktik terbaik produksi.
+- 🤝 **[CONTRIBUTING.md](./CONTRIBUTING.md)** — Panduan kontribusi Indonesia & Asia Tenggara, alur PR, uji lokal, serta larangan commit rahasia atau data sensitif RS/koperasi.
+- 🧩 **[compat.toml](./compat.toml)** — Matriks kompatibilitas versi crate ekosistem lini `1.12`.
 - 📝 **[CHANGELOG.md](./CHANGELOG.md)** — Catatan riwayat rilis dan pembaruan fitur per versi framework.
+- 🌐 **Dokumentasi Bilingual:** [pakem.my.id](https://pakem.my.id/) (Bahasa Indonesia) • [pakem.my.id/en/](https://pakem.my.id/en/) (English).
 
 ---
 

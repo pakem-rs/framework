@@ -48,7 +48,7 @@ Aplikasi berjalan di **`http://127.0.0.1:8000`**. Untuk konfigurasi `.env`, data
 - **Ringkasan Tier Modul** (detail lengkap di [STABILITY.md](./STABILITY.md)):
   - **Stable:** `pakem::core::{router, request, response, http}`, `pakem::config`, `pakem-orm` core (`SQLite`, `PostgreSQL`, `MySQL`), `pakem-blade` & `pakem::assets`, `canting` (`new`, `manifest`, `doctor`).
   - **Beta:** `pakem-orm` dialek **MSSQL / Tiberius**, `pakem::storage` / `PakemMultipart`, `pakem::core::auth`, `pakem::testing` (khusus `[dev-dependencies]`), `pakem::core::monitor`.
-  - **Experimental:** `pakem::core::wasm`, `pakem::tinker`, `pakem-live`, `pakem::core::queue` & `scheduler`, `indonesian-script`, serta `any-fallback` (*deprecated*).
+  - **Experimental:** `pakem::core::wasm`, `pakem::tinker`, `pakem-live`, `pakem::core::queue` & `scheduler`, `indonesian-script`, serta `any-fallback` (_deprecated_).
 - **Matriks Kompatibilitas:** Lihat [compat.toml](./compat.toml) (lini rilis `1.12`).
 
 ---
@@ -94,7 +94,7 @@ Gunakan perintah scoped per crate/fitur saat pengembangan lokal:
 ```bash
 # Check & unit test inti framework (blade + sqlite + storage)
 cargo check --offline --manifest-path framework/Cargo.toml --no-default-features --features "blade,sqlite,storage"
-cargo test --offline --manifest-path framework/Cargo.toml --no-default-features --features "blade,sqlite,storage,testing"
+cargo test --offline --manifest-path framework/Cargo.toml --no-default-features --features "blade,sqlite,storage,testing" --lib
 
 # Check CLI canting & audit read-only proyek
 cargo check --offline --manifest-path canting/Cargo.toml
@@ -108,7 +108,7 @@ canting doctor --strict
 Kontributor dari Indonesia, Asia Tenggara, maupun komunitas global dipersilakan berkontribusi melalui Issue dan Pull Request dengan membaca pedoman berikut:
 
 - 🤝 **[CONTRIBUTING.md](./CONTRIBUTING.md)** — Alur branch/PR, uji lokal wajib, aturan CHANGELOG independen, serta **larangan keras commit `.env`, dump DB, dan data sensitif rumah sakit/koperasi**.
-- 🔐 **[SECURITY.md](./SECURITY.md)** — Pelaporan kerentanan secara privat (*GitHub Security Advisories*), gerbang `cargo audit` / `cargo deny`, dan isolasi fitur `testing`.
+- 🔐 **[SECURITY.md](./SECURITY.md)** — Pelaporan kerentanan secara privat (_GitHub Security Advisories_), gerbang `cargo audit` / `cargo deny`, dan isolasi fitur `testing`.
 
 ---
 

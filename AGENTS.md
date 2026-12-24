@@ -269,4 +269,30 @@ Bagi seluruh AI Agent dan developer manusia, **WAJIB** mematuhi protokol berikut
 
 ---
 
+---
+
+## 🧩 10. Standar Modul Atomik (`src/modules/<feature>/`) & Dual-Method (`pakem::fluent`)
+
+Setiap fitur baru **WAJIB** menggunakan tata letak modul atomik:
+
+```text
+src/modules/<feature>/
+├── mod.rs          # Exports & registrasi route
+├── dto.rs          # Typed DTO (Metode A) + fragment flatten + JsonMap extra
+├── controller.rs   # Layer HTTP tipis (~40 baris/handler, tanpa struct inline, SQL, atau .unwrap())
+└── service.rs      # Aturan bisnis, transaksi, dan query database
+```
+
+### Memilih Metode A (Typed DTO) vs Metode B (`PakemData`)
+
+| Situasi | Gunakan | Alasan |
+| :--- | :--- | :--- |
+| Form / API terprediksi (`pk-apotik`, POS, gudang) | **Metode A: Typed DTO (`dto.rs`)** | Paling cepat, akses `dto.field`, autocomplete IDE, kontrak compile-time |
+| Mayoritas bertipe + field tambahan opsional | **Metode A Hybrid (`#[serde(flatten)] pub extra: JsonMap`)** | Validasi inti ketat + ekstensi fleksibel |
+| JSON sangat dinamis / webhook / array bersarang bebas | **Metode B: `PakemData` (`pakem::fluent`)** | Akses dot-path aman tanpa panic; gunakan `raw_array()` / `raw_chunks()` untuk array besar |
+
+- Setiap DTO publik, field utama, dan fungsi publik di `controller.rs` / `service.rs` **WAJIB** memiliki komentar rustdoc (`///`) dwibahasa (Bahasa Indonesia ramah + English).
+
+---
+
 _Pakem Framework: Keringat performa Rust di balik keindahan dan kemudahan Pakem._

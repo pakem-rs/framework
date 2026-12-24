@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-25
+
+### ✨ `pakem::fluent` (`PakemData` v0.1 + JSON Aliases) & Standar Modul Atomik
+- **Core Fluent Module (`src/core/fluent/`, `src/lib.rs`)**:
+  - Menambahkan `PakemData` v0.1 dengan 10+ method ekstraksi aman tanpa panic (`new`, `raw`, `get`, `str`, `str_or`, `i64`, `i64_or`, `f64`, `f64_or`, `bool`, `array`, `pluck`, `chunk`) serta zero-copy `raw_array` / `raw_chunks`.
+  - Menambahkan alias `JsonValue`, `JsonMap`, `JsonArray`, trait `JsonContract`, dan helper `json_merge` pada `pakem::fluent` serta `pakem::prelude`.
+- **Standar Modul Atomik (`AGENTS.md`, `GEMINI.md`)**:
+  - Mendokumentasikan pola `src/modules/<feature>/{mod.rs,dto.rs,controller.rs,service.rs}`, panduan Metode A (Typed DTO / Hybrid `JsonMap`) vs Metode B (`PakemData`), serta rustdoc dwibahasa (ID + EN).
+
 ## [1.12.0] - 2026-12-23
 
 ### ✨ Phase 12 — `pakem::testing`, Hash-Busted Assets, `compat.toml`, Health & `RequestId`

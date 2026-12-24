@@ -1,6 +1,6 @@
 [package]
 name = "pakem"
-version = "1.12.0"
+version = "1.13.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A full-stack, on-premise-ready web framework for Rust - simple conventions, strong safety, and AI-era tooling"

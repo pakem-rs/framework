@@ -58,6 +58,9 @@ pub mod manifest;
 #[cfg(feature = "flow")]
 pub mod flow;
 pub mod assets;
+pub mod fluent {
+    pub use crate::core::fluent::*;
+}
 pub mod health;
 pub mod request_id;
 
@@ -84,6 +87,9 @@ pub mod prelude {
     pub use crate::core::request::{ApiRequest, AppSession, ExtractDb, HttpResult, OptionalUser, PakemResult, Request, RequestLike};
     pub use crate::core::request_rules::{RequestValidationErrors, Rules};
     pub use crate::core::filter_resource::{Applies, DateRange, JsonResourceValue, ModelResourceExt, Page, PaginatorResourceExt, ResourcePage};
+    pub use crate::core::fluent::{
+        JsonArray, JsonContract, JsonMap, JsonValue, PakemData, json_merge,
+    };
     pub use crate::core::runtime::{back, db, redirect, spawn, user, view, Ctx, CurrentUser, FromContext, FromRoute, IntoReply, PakemController, Policy, Reply, Routes};
     pub use crate::core::response::ApiResponse;
     pub use crate::core::validation::{ValidatedForm, ValidatedJson};

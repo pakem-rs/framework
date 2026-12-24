@@ -28,3 +28,9 @@
 - Baca `SKILL.md` lalu muat HANYA 1 file di `references/0N-*.md` sesuai langkah yang diminta.
 - Wajib pisahkan `kind`: `pakem-app-manifest`, `pakem-doctor-report`, `pakem-asset-manifest`, dan `pakem-compat-matrix`.
 - Jangan aktifkan feature `testing` di `default`/`fullstack`/`all`, jangan bocorkan SQL bind value atau DSN, dan jangan bundel skill ini ke `canting new`.
+
+## Pakem Atomic & Fluent Routing
+
+- Gunakan skill `pakem-atomic-and-fluent` untuk core `pakem::fluent` (`PakemData` v0.1 + alias `JsonValue`, `JsonMap`, `JsonArray`, `JsonContract`, `json_merge`) dan standar modul `src/modules/<fitur>/{mod.rs,dto.rs,controller.rs,service.rs}`.
+- Pilih **Metode A (Typed DTO)** sebagai jalur utama, atau **Metode B (`PakemData`)** untuk payload dinamis. Gunakan `raw_array()` / `raw_chunks()` untuk array besar agar zero-copy.
+- Wajib komentar rustdoc (`///`) dwibahasa (Indonesia ramah + English) pada setiap DTO dan fungsi publik; wajib zero `.unwrap()` dan zero breaking change pada `1.x`.

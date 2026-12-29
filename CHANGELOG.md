@@ -4,6 +4,19 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-29
+
+### ✨ `pakem::url`, `pakem::extract`, `pakem::json`, & `pakem::support` Pure-`std` Atomic Modules
+- **URL Codec & Extractors (`src/url/`, `src/extract/`, `src/json/`, `src/core/view.rs`)**:
+  - Menambahkan `pakem::url` (RFC 3986 `percent_encode`/`percent_decode`, Base64URL tanpa padding `token_encode`/`token_decode`, dan `decode_token_or_raw`).
+  - Menambahkan `pakem::extract::{Param, QueryInput, JsonInput, ExtractRejection}` serta helper `Param<String>` (`percent_decoded`, `token_decoded`, `token_or_raw`).
+  - Menambahkan `pakem::json` (`to_string_or`, `to_script_json_or`, `PakemJsonExt`) serta `ViewBuilder::with_json` / `with_json_or` (dan pada `BoundViewBuilder`).
+- **Atomic Pure-`std` Support Modules (`src/support/{ext,number,date,collections,hex,base64}.rs`)**:
+  - Menambahkan `PakemOptionStrExt`, `PakemStrExt`, `PakemResultExt` (`ext.rs`), `PakemOptionF64Ext`, `PakemF64Ext` (`number.rs`), `PakemDate` & `PakemDateTime` dengan offset tetap WIB/WITA/WIT & Howard Hinnant math (`date.rs`), koleksi bebas closure Opsi A (`key_by!`, `group_by!`, `distinct_by!`, `pluck!`, `sum_by!`, `join_by!`) & Opsi B (`Field<T, V>`, `PakemList`, `PakemListExt`, `#[derive(PakemFields)]` dari `pakem-derive 1.7.0`).
+  - Menambahkan `support::hex` dan `support::base64` pure-`std` serta menghapus dependensi langsung `hex` dan `base64` dari `Cargo.toml`.
+- **Stabilitas, Keamanan, & Perbaikan (`STABILITY.md`, `CONTRIBUTING.md`, `src/core/upload.rs`, `src/core/storage/s3.rs`)**:
+  - Menambahkan `STABILITY.md`, `CONTRIBUTING.md`, `deny.toml`, `.github/workflows/security.yml`, hardening `pakem::storage` (batas streaming 413, magic-bytes MIME, sanitasi nama file), serta gating `#[cfg(feature = "multipart")]` pada `DEFAULT_ALLOWED_IMAGE_EXTS` dan perbaikan MSRV `1.85` di `helpers/number.rs`.
+
 ## [1.13.0] - 2026-12-25
 
 ### ✨ `pakem::fluent` (`PakemData` v0.1 + JSON Aliases) & Standar Modul Atomik

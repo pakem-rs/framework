@@ -4,6 +4,7 @@ use hmac::{Hmac, Mac};
 use sha2::{Digest, Sha256};
 use std::time::Duration;
 use super::StorageDriver;
+use crate::support::hex;
 
 type HmacSha256 = Hmac<Sha256>;
 

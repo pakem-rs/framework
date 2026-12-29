@@ -10,6 +10,7 @@ use std::collections::HashMap;
 #[cfg(feature = "media")]
 use std::io::Cursor;
 
+#[cfg(feature = "multipart")]
 const DEFAULT_ALLOWED_IMAGE_EXTS: &[&str] = &["png", "jpg", "jpeg", "webp", "gif"];
 const DANGEROUS_SECONDARY_EXTS: &[&str] = &[
     "php", "phtml", "phar", "exe", "bat", "cmd", "sh", "bash", "ps1", "msi", "dll", "so", "js",

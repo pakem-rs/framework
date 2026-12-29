@@ -422,10 +422,111 @@ pub fn export_manifest_markdown(
     project_root: impl AsRef<Path>,
     rel_out: impl AsRef<Path>,
 ) -> Result<PathBuf, String> {
+    export_manifest_with_routes(project_root, rel_out, true, false, &[])
+}
+
+/// Ekspor manifest JSON atau Markdown sambil menggabungkan route manual (`RouteDoc`)
+/// dari `Router::new().get(...)` / `.post(...)` tanpa menduplikasi route hasil macro `inventory`.
+pub fn export_manifest_with_routes(
+    project_root: impl AsRef<Path>,
+    rel_out: impl AsRef<Path>,
+    is_md: bool,
+    pretty: bool,
+    extra_route_docs: &[crate::core::openapi::RouteDoc],
+) -> Result<PathBuf, String> {
     let target = validate_safe_output_path(project_root.as_ref(), rel_out.as_ref())?;
     let result = build_manifest_with_views(project_root.as_ref().join("resources/views"));
-    let md = manifest_to_markdown(&result.manifest);
-    atomic_write_string(&target, &md)?;
+
+    let mut seen: HashSet<(String, String)> = HashSet::new();
+    let mut merged_routes: Vec<serde_json::Value> = Vec::new();
+
+    for r in &result.manifest.routes {
+        seen.insert((r.method.to_ascii_uppercase(), r.path.to_string()));
+        merged_routes.push(serde_json::json!({
+            "method": r.method,
+            "path": r.path,
+            "name": r.name,
+            "controller": r.controller,
+            "handler": r.handler,
+            "auth": r.auth,
+            "middleware": r.middleware,
+            "request_type": r.request_type,
+        }));
+    }
+
+    for doc in extra_route_docs {
+        let method = doc.method.trim().to_ascii_uppercase();
+        let path = doc.path.trim();
+        if method.is_empty() || path.is_empty() {
+            continue;
+        }
+        if !seen.insert((method.clone(), path.to_string())) {
+            continue;
+        }
+        let name = doc.operation_id.as_deref().unwrap_or("");
+        let controller = doc.tags.first().map(String::as_str).unwrap_or("manual");
+        let handler = doc
+            .operation_id
+            .as_deref()
+            .or(doc.summary.as_deref())
+            .unwrap_or("handler");
+        merged_routes.push(serde_json::json!({
+            "method": method,
+            "path": path,
+            "name": name,
+            "controller": controller,
+            "handler": handler,
+            "auth": "",
+            "middleware": Vec::<&str>::new(),
+            "request_type": Option::<&str>::None,
+        }));
+    }
+
+    merged_routes.sort_by(|a, b| {
+        let ka = (
+            a.get("path").and_then(|v| v.as_str()).unwrap_or(""),
+            a.get("method").and_then(|v| v.as_str()).unwrap_or(""),
+            a.get("controller").and_then(|v| v.as_str()).unwrap_or(""),
+            a.get("handler").and_then(|v| v.as_str()).unwrap_or(""),
+        );
+        let kb = (
+            b.get("path").and_then(|v| v.as_str()).unwrap_or(""),
+            b.get("method").and_then(|v| v.as_str()).unwrap_or(""),
+            b.get("controller").and_then(|v| v.as_str()).unwrap_or(""),
+            b.get("handler").and_then(|v| v.as_str()).unwrap_or(""),
+        );
+        ka.cmp(&kb)
+    });
+
+    if is_md {
+        let mut md = manifest_to_markdown(&result.manifest);
+        if !extra_route_docs.is_empty() && result.manifest.routes.is_empty() {
+            md.push_str("\n## Manual Routes (`RouteDoc`)\n\n");
+            for r in &merged_routes {
+                let m = r.get("method").and_then(|v| v.as_str()).unwrap_or("");
+                let p = r.get("path").and_then(|v| v.as_str()).unwrap_or("");
+                let h = r.get("handler").and_then(|v| v.as_str()).unwrap_or("");
+                md.push_str(&format!("- `{m}` `{p}` — `{h}`\n"));
+            }
+        }
+        atomic_write_string(&target, &md)?;
+    } else {
+        let payload = serde_json::json!({
+            "kind": result.manifest.kind,
+            "schema_version": result.manifest.schema_version,
+            "pakem_version": result.manifest.pakem_version,
+            "routes": merged_routes,
+            "requests": result.manifest.requests,
+            "slots": result.manifest.slots,
+        });
+        let json = if pretty {
+            serde_json::to_string_pretty(&payload)
+        } else {
+            serde_json::to_string(&payload)
+        }
+        .map_err(|e| format!("Gagal serialisasi manifest JSON: {e}"))?;
+        atomic_write_string(&target, &json)?;
+    }
     Ok(target)
 }
 

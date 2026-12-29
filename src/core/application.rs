@@ -681,8 +681,11 @@ impl Application {
 
     pub async fn serve(self, addr: &str) {
         #[cfg(feature = "manifest")]
-        if maybe_export_manifest_from_env_or_args() {
-            return;
+        {
+            let docs = collect_app_route_docs(self.web_router.as_ref(), self.api_router.as_ref());
+            if maybe_export_manifest_from_env_or_args(&docs) {
+                return;
+            }
         }
         let bind_addr = resolve_bind_addr(addr);
         println!("🌐 Listening on http://{}", bind_addr);
@@ -694,8 +697,11 @@ impl Application {
     /// Jalankan aplikasi menggunakan `tokio::net::TcpListener` yang sudah di-bind (dipakai mode Desktop `wry`).
     pub async fn serve_listener(self, listener: tokio::net::TcpListener) {
         #[cfg(feature = "manifest")]
-        if maybe_export_manifest_from_env_or_args() {
-            return;
+        {
+            let docs = collect_app_route_docs(self.web_router.as_ref(), self.api_router.as_ref());
+            if maybe_export_manifest_from_env_or_args(&docs) {
+                return;
+            }
         }
         if let Ok(local) = listener.local_addr() {
             println!("🌐 Listening on http://{}", local);
@@ -706,7 +712,24 @@ impl Application {
 }
 
 #[cfg(feature = "manifest")]
-fn maybe_export_manifest_from_env_or_args() -> bool {
+fn collect_app_route_docs(
+    web: Option<&Router<AppState>>,
+    api: Option<&Router<AppState>>,
+) -> Vec<crate::core::openapi::RouteDoc> {
+    let mut docs = Vec::new();
+    if let Some(r) = web {
+        docs.extend(r.route_docs());
+    }
+    if let Some(r) = api {
+        docs.extend(r.route_docs());
+    }
+    docs
+}
+
+#[cfg(feature = "manifest")]
+fn maybe_export_manifest_from_env_or_args(
+    route_docs: &[crate::core::openapi::RouteDoc],
+) -> bool {
     if let Ok(out) = std::env::var("PAKEM_EXPORT_MANIFEST") {
         let out = out.trim();
         if !out.is_empty() {
@@ -714,7 +737,7 @@ fn maybe_export_manifest_from_env_or_args() -> bool {
             let pretty = std::env::var("PAKEM_EXPORT_PRETTY")
                 .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
             let is_md = format.eq_ignore_ascii_case("md") || format.eq_ignore_ascii_case("markdown");
-            return run_manifest_export_and_report(".", out, is_md, pretty);
+            return run_manifest_export_and_report(".", out, is_md, pretty, route_docs);
         }
     }
 
@@ -731,7 +754,7 @@ fn maybe_export_manifest_from_env_or_args() -> bool {
             } else {
                 "pakem-manifest.json"
             });
-        return run_manifest_export_and_report(".", out, is_md, pretty);
+        return run_manifest_export_and_report(".", out, is_md, pretty, route_docs);
     }
 
     false
@@ -743,12 +766,15 @@ fn run_manifest_export_and_report(
     out: &str,
     is_md: bool,
     pretty: bool,
+    route_docs: &[crate::core::openapi::RouteDoc],
 ) -> bool {
-    let res = if is_md {
-        crate::manifest::export_manifest_markdown(project_root, out)
-    } else {
-        crate::manifest::export_manifest_json(project_root, out, pretty)
-    };
+    let res = crate::manifest::export_manifest_with_routes(
+        project_root,
+        out,
+        is_md,
+        pretty,
+        route_docs,
+    );
     match res {
         Ok(path) => {
             println!("✅ Manifest exported to {}", path.display());
@@ -834,6 +860,7 @@ pub async fn db_guard(
 #[cfg(all(test, feature = "manifest"))]
 mod manifest_export_tests {
     use super::Application;
+    use crate::prelude::Router;
 
     #[tokio::test]
     async fn serve_exports_manifest_and_exits_without_binding_http() {
@@ -851,7 +878,10 @@ mod manifest_export_tests {
             std::env::set_var("PAKEM_EXPORT_PRETTY", "1");
         }
 
-        Application::new().serve("127.0.0.1:0").await;
+        let web = Router::new()
+            .get("/manual-users", || async { "ok" })
+            .post("/manual-users", || async { "created" });
+        Application::new().with_web(web).serve("127.0.0.1:0").await;
 
         unsafe {
             std::env::remove_var("PAKEM_EXPORT_MANIFEST");
@@ -862,5 +892,8 @@ mod manifest_export_tests {
         let content = std::fs::read_to_string(&full).expect("manifest file should be created");
         let _ = std::fs::remove_file(&full);
         assert!(content.contains("\"kind\": \"pakem-app-manifest\""));
+        assert!(content.contains("\"/manual-users\""), "got: {content}");
+        assert!(content.contains("\"GET\""), "got: {content}");
+        assert!(content.contains("\"POST\""), "got: {content}");
     }
 }

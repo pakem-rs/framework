@@ -4,6 +4,14 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-29
+
+### ✨ Integrasi Registrasi Manual `Router` ke `pakem-manifest.json` & `.md`
+- **Manual Route Export (`src/core/router.rs`, `src/manifest.rs`, `src/core/application.rs`)**:
+  - Menambahkan `Router::route_docs(&self) -> Vec<RouteDoc>` untuk membaca seluruh rute manual (`get`, `post`, `put`, `patch`, `delete`, `group`, `merge`, `nest`).
+  - Menambahkan `export_manifest_with_routes(...)` yang menggabungkan `RouteDoc` manual dengan route hasil macro `inventory` secara deterministik dan deduplikasi berdasarkan `(method, path)` tanpa breaking change pada `ManifestRoute`.
+  - `Application::serve` dan `Application::serve_listener` otomatis mengumpulkan `route_docs` dari `web_router` dan `api_router` saat mengekspor manifest.
+
 ## [1.14.0] - 2026-12-29
 
 ### ✨ `pakem::url`, `pakem::extract`, `pakem::json`, & `pakem::support` Pure-`std` Atomic Modules

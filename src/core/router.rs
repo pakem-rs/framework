@@ -278,6 +278,14 @@ where
         self
     }
 
+    /// Ambil salinan metadata rute manual (`RouteDoc`) yang terdaftar pada router ini.
+    pub fn route_docs(&self) -> Vec<crate::core::openapi::RouteDoc> {
+        self.routes_doc
+            .lock()
+            .map(|docs| docs.clone())
+            .unwrap_or_default()
+    }
+
     /// Tambahkan middleware (layer) ke router.
     /// Middleware ini akan diterapkan ke semua route yang ada di router ini saat dibuild.
     pub fn layer<L>(mut self, layer: L) -> Self

@@ -60,7 +60,7 @@ impl LegacyAuthAdapter {
             .expect("HMAC dapat menerima key dengan panjang apa pun");
         mac.update(sandi_an.as_bytes());
         let result = mac.finalize();
-        hex::encode(result.into_bytes())
+        crate::support::hex::encode(result.into_bytes())
     }
 
     /// Verifikasi kata sandi dengan dukungan multi-bahasa / sistem lama:

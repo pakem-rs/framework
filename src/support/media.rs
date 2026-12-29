@@ -1,5 +1,3 @@
-use base64::Engine;
-
 /// Potong header OLE warisan Delphi / VB / MS Access jika membungkus gambar (PNG, JPEG, GIF, WebP, BMP).
 /// Mengembalikan irisan byte asli jika tidak ditemukan pembungkus OLE.
 pub fn strip_ole_header(bytes: &[u8]) -> &[u8] {
@@ -89,7 +87,7 @@ pub fn sniff_mime(bytes: &[u8]) -> &'static str {
 pub fn data_url(bytes: &[u8]) -> String {
     let clean = strip_ole_header(bytes);
     let mime = sniff_mime(clean);
-    let b64 = base64::engine::general_purpose::STANDARD.encode(clean);
+    let b64 = crate::support::base64::encode(clean);
     format!("data:{mime};base64,{b64}")
 }
 

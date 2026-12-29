@@ -89,7 +89,7 @@ impl SandiAN {
         }
 
         // 4. Format envelope $ank$ dengan representasi hex yang aman
-        let hex_body = hex::encode(transformed);
+        let hex_body = crate::support::hex::encode(transformed);
         format!("{}{}", SANDI_ANK_PREFIX, hex_body)
     }
 
@@ -132,7 +132,7 @@ impl SandiAN {
         };
 
         // 1. Decode hex stream
-        let mut bytes = hex::decode(payload).map_err(|_| "Hex payload tidak valid")?;
+        let mut bytes = crate::support::hex::decode(payload).map_err(|_| "Hex payload tidak valid")?;
 
         // 2. Balikkan Key-Dependent Stream Masking (Involutif via XOR: a ^ b ^ b == a)
         let key_schedule = Self::derive_key_schedule(app_key);

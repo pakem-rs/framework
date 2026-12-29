@@ -195,7 +195,7 @@ pub fn verify_hmac_sha256(secret: &[u8], message: &[u8], signature_hex: &str) ->
     mac.update(message);
     let expected = mac.finalize().into_bytes();
 
-    let sig_bytes = match hex::decode(signature_hex.trim_start_matches("sha256=").trim()) {
+    let sig_bytes = match crate::support::hex::decode(signature_hex.trim_start_matches("sha256=").trim()) {
         Ok(b) => b,
         Err(_) => return false,
     };

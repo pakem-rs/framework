@@ -127,7 +127,7 @@ pub mod prelude {
     pub use pakem_orm::{belongs_to, belongs_to_many, has_many, has_one};
     pub use crate::core::service_tx::{current_tx, table, tx_on_commit, tx_on_rollback, TxHook};
     pub use crate::core::middleware_provider::{App, MiddlewareNext};
-    pub use pakem_derive::{audit, authorize, can, controller, delete, filter, get, label, middleware, pakem_form, patch, post, provider, public, put, repository, request, rules, service, transactional, view_composer, PakemModel, Resource};
+    pub use pakem_derive::{audit, authorize, can, controller, delete, filter, get, label, middleware, pakem_form, patch, post, provider, public, put, repository, request, rules, service, transactional, view_composer, PakemFields, PakemModel, Resource};
     #[cfg(feature = "upload")]
     pub use crate::upload::{storage_delete_after_commit, store_image_to_root, Upload, UploadConfig};
     pub use crate::view_composer::{boot_view_composers, clear_composer_cache, register_composer};
@@ -167,6 +167,11 @@ pub mod prelude {
     pub use crate::core::hardware::{EscPosBuilder, BarcodeScanEvent, FingerprintTemplate, CameraConfig, DeviceMessage, DeviceResponse, device_bridge_script};
     #[cfg(feature = "http-client")]
     pub use crate::core::ai::Ai;
+    pub use crate::support::{
+        Field, PakemDate, PakemDateStrExt, PakemDateTime, PakemF64Ext, PakemList, PakemListExt,
+        PakemOptionDateStrExt, PakemOptionF64Ext, PakemOptionStrExt, PakemResultExt, PakemStrExt,
+    };
+    pub use crate::{distinct_by, group_by, join_by, key_by, pluck, sum_by};
     pub use async_trait;
     pub use sqlx;
     pub use serde_json;
@@ -212,6 +217,11 @@ pub mod __private {
     pub use crate::upload::parse_multipart_from_ctx;
     pub use crate::view_composer::{ComposerFut, ViewComposerEntry};
     pub use crate::database;
+    pub use crate::support::{
+        Field, PakemDate, PakemDateStrExt, PakemDateTime, PakemF64Ext, PakemList, PakemListExt,
+        PakemOptionDateStrExt, PakemOptionF64Ext, PakemOptionStrExt, PakemResultExt, PakemStrExt,
+    };
+    pub use crate::{distinct_by, group_by, join_by, key_by, pluck, sum_by};
     pub use async_trait;
     pub use inventory;
     pub use sqlx;

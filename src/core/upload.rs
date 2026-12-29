@@ -118,7 +118,7 @@ pub fn safe_hashed_filename(
 
     let mut hasher = Sha256::new();
     hasher.update(data);
-    let hash_hex = hex::encode(hasher.finalize());
+    let hash_hex = crate::support::hex::encode(hasher.finalize());
     Ok(format!("{}.{}", &hash_hex[..32], chosen_ext))
 }
 

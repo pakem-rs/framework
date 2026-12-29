@@ -69,9 +69,7 @@ hyper = { version = "1", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 hmac = "0.12"
 sha2 = "0.10"
-hex = "0.4"
 subtle = "2"
-base64 = "0.22"
 
 
 # Redis — Optional Feature-Gated Cache, Queue, and Broadcaster Stack

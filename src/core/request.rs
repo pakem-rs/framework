@@ -896,7 +896,7 @@ fn resp_image(raw: Vec<u8>) -> PakemResult {
     let clean = crate::support::media::strip_ole_header(&raw);
     let mime = crate::support::media::sniff_mime(clean);
     let digest = Sha256::digest(clean);
-    let etag = format!("\"{}\"", hex::encode(&digest[..16]));
+    let etag = format!("\"{}\"", crate::support::hex::encode(&digest[..16]));
 
     let mut resp = axum::response::Response::new(Body::from(clean.to_vec()));
     *resp.status_mut() = StatusCode::OK;

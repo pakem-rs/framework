@@ -244,6 +244,27 @@ impl ViewBuilder {
         self
     }
 
+    /// Menyisipkan data `Serialize` sebagai JSON string aman-script ke konteks view (fallback `"null"`).
+    ///
+    /// Inserts a `Serialize` value as a script-safe JSON string into the view context (fallback `"null"`).
+    #[inline]
+    pub fn with_json<T: serde::Serialize + ?Sized>(self, key: &str, value: &T) -> Self {
+        self.with(key, crate::json::to_script_json_or(value, "null"))
+    }
+
+    /// Menyisipkan data `Serialize` sebagai JSON string aman-script dengan nilai fallback pilihan.
+    ///
+    /// Inserts a `Serialize` value as a script-safe JSON string with a custom fallback.
+    #[inline]
+    pub fn with_json_or<T: serde::Serialize + ?Sized>(
+        self,
+        key: &str,
+        value: &T,
+        fallback: &str,
+    ) -> Self {
+        self.with(key, crate::json::to_script_json_or(value, fallback))
+    }
+
     /// Mengaktifkan proteksi anti-inspect, anti-devtools, dan anti-copas di browser
     pub fn shield(mut self) -> Self {
         self.context.insert("__production_shield", true);
@@ -323,6 +344,27 @@ impl BoundViewBuilder {
     pub fn with<T: serde::Serialize>(mut self, key: &str, value: T) -> Self {
         self.context.insert(key, value);
         self
+    }
+
+    /// Menyisipkan data `Serialize` sebagai JSON string aman-script ke konteks view (fallback `"null"`).
+    ///
+    /// Inserts a `Serialize` value as a script-safe JSON string into the view context (fallback `"null"`).
+    #[inline]
+    pub fn with_json<T: serde::Serialize + ?Sized>(self, key: &str, value: &T) -> Self {
+        self.with(key, crate::json::to_script_json_or(value, "null"))
+    }
+
+    /// Menyisipkan data `Serialize` sebagai JSON string aman-script dengan nilai fallback pilihan.
+    ///
+    /// Inserts a `Serialize` value as a script-safe JSON string with a custom fallback.
+    #[inline]
+    pub fn with_json_or<T: serde::Serialize + ?Sized>(
+        self,
+        key: &str,
+        value: &T,
+        fallback: &str,
+    ) -> Self {
+        self.with(key, crate::json::to_script_json_or(value, fallback))
     }
 
     /// Mengaktifkan proteksi anti-inspect, anti-devtools, dan anti-copas di browser

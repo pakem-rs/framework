@@ -61,8 +61,11 @@ pub mod assets;
 pub mod fluent {
     pub use crate::core::fluent::*;
 }
+pub mod extract;
 pub mod health;
+pub mod json;
 pub mod request_id;
+pub mod url;
 
 pub mod prelude {
     pub use crate::core::application::{Application, AppState};
@@ -85,6 +88,8 @@ pub mod prelude {
         PublishStatus, RowsExt, Search, SearchMode, Zone,
     };
     pub use crate::core::request::{ApiRequest, AppSession, ExtractDb, HttpResult, OptionalUser, PakemResult, Request, RequestLike};
+    pub use crate::extract::{JsonInput, Param, QueryInput};
+    pub use crate::json::PakemJsonExt;
     pub use crate::core::request_rules::{RequestValidationErrors, Rules};
     pub use crate::core::filter_resource::{Applies, DateRange, JsonResourceValue, ModelResourceExt, Page, PaginatorResourceExt, ResourcePage};
     pub use crate::core::fluent::{

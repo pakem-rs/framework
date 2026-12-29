@@ -4,6 +4,14 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-30
+
+### ✨ Migrasi Tooling Proyek ke `pakem` CLI Internal (`feature = "cli"`)
+- **Tooling Terintegrasi (`src/cli_tools/`, `src/bin/pakem.rs`)**:
+  - Memindahkan `assets` (memakai `crate::support::base64::encode` pure-`std`), `doctor` (tanpa dependensi `colored`), `mcp` (read-only JSON-RPC 2.0 stdio), dan `number_seed` ke `pakem::cli_tools` di balik `#[cfg(all(feature = "cli", feature = "blade"))]`.
+  - Menambahkan `toml = { version = "0.8", optional = true }` ke feature `cli`.
+  - Menghubungkan subcommand `make:module`, `manifest`, `doctor`, `mcp`, `assets:build`, dan `number:seed` pada binary `pakem` (`required-features = ["cli"]`).
+
 ## [1.15.0] - 2026-12-29
 
 ### ✨ Integrasi Registrasi Manual `Router` ke `pakem-manifest.json` & `.md`

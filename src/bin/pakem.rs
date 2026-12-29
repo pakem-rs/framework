@@ -155,6 +155,86 @@ enum Commands {
         #[arg(long)]
         purge: bool,
     },
+    /// Generate an atomic feature module (src/modules/<feature>/{mod,dto,controller,service}.rs)
+    #[command(name = "make:module")]
+    MakeModule {
+        /// Feature name (snake_case or PascalCase)
+        name: String,
+        /// Payload mode: dto (Method A) or dynamic (Method B PakemData)
+        #[arg(long, default_value = "dto")]
+        mode: String,
+        /// Overwrite existing files if present
+        #[arg(long)]
+        force: bool,
+    },
+    /// Export pakem-manifest.json or pakem-manifest.md from the project
+    #[command(name = "manifest")]
+    Manifest {
+        /// Output file path (default: pakem-manifest.json or pakem-manifest.md)
+        #[arg(short, long)]
+        out: Option<String>,
+        /// Output format: json or md
+        #[arg(short, long, default_value = "json")]
+        format: String,
+        /// Pretty-print JSON output
+        #[arg(long)]
+        pretty: bool,
+    },
+    /// Run read-only project diagnostics (cargo, env, blade, manifest, i18n, safety, flow)
+    #[cfg(feature = "blade")]
+    #[command(name = "doctor")]
+    Doctor {
+        #[arg(long, default_value = ".")]
+        path: String,
+        #[arg(long, default_value = "human")]
+        format: String,
+        #[arg(long)]
+        strict: bool,
+        #[arg(long)]
+        skip: Option<String>,
+        #[arg(long, default_value = "pakem-manifest.json")]
+        manifest: String,
+    },
+    /// Start the read-only Pakem MCP stdio server for AI agents
+    #[cfg(feature = "blade")]
+    #[command(name = "mcp")]
+    Mcp {
+        #[arg(long, default_value = ".")]
+        root: String,
+        #[arg(long, default_value = "pakem-manifest.json")]
+        manifest: String,
+        #[arg(long, default_value_t = 65_536)]
+        max_output_bytes: usize,
+        #[arg(long)]
+        check_config: bool,
+    },
+    /// Build hash-busted static assets and generate pakem-assets.json
+    #[cfg(feature = "blade")]
+    #[command(name = "assets:build")]
+    AssetsBuild {
+        #[arg(long = "in", default_value = "resources/assets")]
+        input: String,
+        #[arg(long = "out", default_value = "public/build")]
+        output: String,
+        #[arg(long, default_value = "pakem-assets.json")]
+        manifest: String,
+        #[arg(long, default_value = "/build")]
+        prefix: String,
+        #[arg(long)]
+        clean: bool,
+    },
+    /// Seed pakem_sequences from the maximum numeric value of an existing column
+    #[cfg(feature = "blade")]
+    #[command(name = "number:seed")]
+    NumberSeed {
+        name: String,
+        #[arg(long)]
+        from: String,
+        #[arg(long, default_value = "")]
+        scope: String,
+        #[arg(short, long)]
+        yes: bool,
+    },
 }
 
 #[tokio::main]
@@ -287,5 +367,240 @@ async fn main() {
         Commands::Clean { purge } => {
             cli::handle_clean(purge).await;
         }
+        Commands::MakeModule { name, mode, force } => {
+            if let Err(e) = handle_make_module(&name, &mode, force) {
+                eprintln!("❌ {e}");
+                std::process::exit(1);
+            }
+        }
+        Commands::Manifest {
+            out,
+            format,
+            pretty,
+        } => {
+            if let Err(e) = handle_manifest(out.as_deref(), &format, pretty) {
+                eprintln!("❌ {e}");
+                std::process::exit(1);
+            }
+        }
+        #[cfg(feature = "blade")]
+        Commands::Doctor {
+            path,
+            format,
+            strict,
+            skip,
+            manifest,
+        } => {
+            use pakem::cli_tools::doctor;
+            let fmt = match doctor::OutputFormat::parse(&format) {
+                Ok(f) => f,
+                Err(e) => {
+                    eprintln!("❌ {e}");
+                    std::process::exit(3);
+                }
+            };
+            let skip_vec = skip
+                .map(|s| s.split(',').map(|x| x.trim().to_string()).collect())
+                .unwrap_or_default();
+            let opts = doctor::DoctorOptions {
+                path: std::path::PathBuf::from(path),
+                format: fmt,
+                strict,
+                skip: skip_vec,
+                manifest,
+            };
+            match doctor::run_doctor(&opts).and_then(|r| opts.format_output(&r)) {
+                Ok((out, code)) => {
+                    println!("{out}");
+                    std::process::exit(code);
+                }
+                Err(e) => {
+                    eprintln!("❌ {e}");
+                    std::process::exit(3);
+                }
+            }
+        }
+        #[cfg(feature = "blade")]
+        Commands::Mcp {
+            root,
+            manifest,
+            max_output_bytes,
+            check_config,
+        } => {
+            use pakem::cli_tools::mcp;
+            let server = match mcp::McpServer::new(mcp::McpServerConfig {
+                root: std::path::PathBuf::from(root),
+                manifest,
+                max_output_bytes,
+            }) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("❌ {e}");
+                    std::process::exit(2);
+                }
+            };
+            if check_config {
+                match server.check_config().await {
+                    Ok(summary) => {
+                        eprintln!("{summary}");
+                        std::process::exit(0);
+                    }
+                    Err(e) => {
+                        eprintln!("❌ {e}");
+                        std::process::exit(2);
+                    }
+                }
+            } else if let Err(e) = server.serve_stdio().await {
+                eprintln!("❌ {e}");
+                std::process::exit(2);
+            }
+        }
+        #[cfg(feature = "blade")]
+        Commands::AssetsBuild {
+            input,
+            output,
+            manifest,
+            prefix,
+            clean,
+        } => {
+            use pakem::cli_tools::assets;
+            let opts = assets::AssetBuildOptions {
+                input_dir: std::path::PathBuf::from(input),
+                output_dir: std::path::PathBuf::from(output),
+                manifest_name: manifest,
+                public_prefix: prefix,
+                clean,
+            };
+            match assets::build_assets(&opts) {
+                Ok(summary) => {
+                    let kib = (summary.total_bytes as f64) / 1024.0;
+                    println!(
+                        "✔ Built {} assets ({:.1} KiB) -> {}",
+                        summary.count,
+                        kib,
+                        summary.manifest_path.display()
+                    );
+                }
+                Err(e) => {
+                    eprintln!("❌ {e}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        #[cfg(feature = "blade")]
+        Commands::NumberSeed {
+            name,
+            from,
+            scope,
+            yes,
+        } => {
+            if let Err(e) =
+                pakem::cli_tools::number_seed::run_number_seed(&name, &from, &scope, yes).await
+            {
+                eprintln!("❌ {e}");
+                std::process::exit(1);
+            }
+        }
     }
+}
+
+fn handle_make_module(feature: &str, mode: &str, force: bool) -> Result<(), String> {
+    let mut snake = String::new();
+    let mut prev_us = false;
+    for ch in feature.trim().chars() {
+        if ch.is_ascii_alphanumeric() {
+            if ch.is_ascii_uppercase() && !snake.is_empty() && !prev_us {
+                snake.push('_');
+            }
+            snake.push(ch.to_ascii_lowercase());
+            prev_us = false;
+        } else if !snake.is_empty() && !prev_us {
+            snake.push('_');
+            prev_us = true;
+        }
+    }
+    let snake = snake.trim_matches('_').to_string();
+    if snake.is_empty() {
+        return Err("Nama modul tidak valid".to_string());
+    }
+    let pascal: String = snake
+        .split('_')
+        .filter(|s| !s.is_empty())
+        .map(|p| {
+            let mut cs = p.chars();
+            match cs.next() {
+                Some(f) => f.to_ascii_uppercase().to_string() + cs.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect();
+    let mode_norm = mode.trim().to_ascii_lowercase();
+    if mode_norm != "dto" && mode_norm != "dynamic" {
+        return Err(format!("Mode '{mode}' tidak dikenal. Gunakan `dto` atau `dynamic`."));
+    }
+
+    let dir = std::path::Path::new("src").join("modules").join(&snake);
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Gagal membuat folder: {e}"))?;
+    let files: [(&str, String); 4] = if mode_norm == "dto" {
+        [
+            ("mod.rs", format!("//! Modul atomik `{snake}` (Metode A — Typed DTO).\n\npub mod controller;\npub mod dto;\npub mod service;\n")),
+            ("dto.rs", format!("use pakem::prelude::*;\nuse serde::{{Deserialize, Serialize}};\n\n#[derive(Debug, Deserialize)]\npub struct {pascal}RequestDto {{\n    pub name: String,\n    #[serde(flatten)]\n    pub extra: JsonMap,\n}}\n\n#[derive(Debug, Serialize)]\npub struct {pascal}ResponseDto {{\n    pub id: String,\n    pub status: &'static str,\n}}\n")),
+            ("controller.rs", format!("use super::dto::{{{pascal}RequestDto, {pascal}ResponseDto}};\nuse super::service;\nuse pakem::prelude::*;\n\npub async fn store(req: Request, dto: {pascal}RequestDto) -> PakemResult<Response> {{\n    let id = service::store(req.db(), &dto).await?;\n    Ok(Json({pascal}ResponseDto {{ id, status: \"ok\" }}).into_response())\n}}\n")),
+            ("service.rs", format!("use super::dto::{pascal}RequestDto;\nuse pakem::prelude::*;\n\npub async fn store(_db: &DatabasePool, dto: &{pascal}RequestDto) -> PakemResult<String> {{\n    Ok(format!(\"{snake}-{{}}\", dto.name))\n}}\n")),
+        ]
+    } else {
+        [
+            ("mod.rs", format!("//! Modul atomik `{snake}` (Metode B — `PakemData`).\n\npub mod controller;\npub mod dto;\npub mod service;\n")),
+            ("dto.rs", format!("use serde::Serialize;\n\n#[derive(Debug, Serialize)]\npub struct {pascal}ResponseDto {{\n    pub total_item: usize,\n    pub status: &'static str,\n}}\n")),
+            ("controller.rs", format!("use super::dto::{pascal}ResponseDto;\nuse super::service;\nuse pakem::prelude::*;\n\npub async fn store(req: Request, payload: JsonValue) -> PakemResult<Response> {{\n    let data = PakemData::from(payload);\n    let total_item = service::process_dynamic(req.db(), &data).await?;\n    Ok(Json({pascal}ResponseDto {{ total_item, status: \"ok\" }}).into_response())\n}}\n")),
+            ("service.rs", format!("use pakem::prelude::*;\n\npub async fn process_dynamic(_db: &DatabasePool, data: &PakemData) -> PakemResult<usize> {{\n    let mut total = 0usize;\n    for batch in data.raw_chunks(\"items\", 50) {{\n        total += batch.len();\n    }}\n    Ok(total)\n}}\n")),
+        ]
+    };
+
+    for (name, _) in &files {
+        let target = dir.join(name);
+        if target.exists() && !force {
+            return Err(format!("File '{}' sudah ada. Gunakan `--force` untuk menimpa.", target.display()));
+        }
+    }
+    for (name, content) in files {
+        std::fs::write(dir.join(name), content)
+            .map_err(|e| format!("Gagal menulis '{}': {e}", name))?;
+    }
+    println!("✔ Modul atomik dibuat: {}", dir.display());
+    Ok(())
+}
+
+fn handle_manifest(out: Option<&str>, format: &str, pretty: bool) -> Result<(), String> {
+    let fmt = format.trim().to_ascii_lowercase();
+    let is_md = fmt == "md" || fmt == "markdown";
+    if fmt != "json" && !is_md {
+        return Err(format!("Format '{format}' tidak dikenal. Gunakan `json` atau `md`."));
+    }
+    let out_path = out.unwrap_or(if is_md {
+        "pakem-manifest.md"
+    } else {
+        "pakem-manifest.json"
+    });
+    let mut args = vec![
+        "run", "--quiet", "--features", "pakem/manifest", "--", "--manifest", "--out", out_path,
+    ];
+    if is_md {
+        args.push("--md");
+    }
+    if pretty {
+        args.push("--pretty");
+    }
+    let status = std::process::Command::new("cargo")
+        .args(&args)
+        .env("PAKEM_EXPORT_MANIFEST", out_path)
+        .env("PAKEM_EXPORT_FORMAT", if is_md { "md" } else { "json" })
+        .env("PAKEM_EXPORT_PRETTY", if pretty { "1" } else { "0" })
+        .status()
+        .map_err(|e| format!("Gagal menjalankan cargo run: {e}"))?;
+    if !status.success() || !std::path::Path::new(out_path).exists() {
+        return Err(format!("Ekspor manifest ke '{out_path}' gagal."));
+    }
+    println!("✔ Manifest berhasil ditulis ke {out_path}");
+    Ok(())
 }

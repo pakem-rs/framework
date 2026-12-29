@@ -57,6 +57,8 @@ pub mod jawa;
 pub mod manifest;
 #[cfg(feature = "flow")]
 pub mod flow;
+#[cfg(all(feature = "cli", feature = "blade"))]
+pub mod cli_tools;
 pub mod assets;
 pub mod fluent {
     pub use crate::core::fluent::*;

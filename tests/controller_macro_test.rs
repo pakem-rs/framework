@@ -38,12 +38,14 @@ impl ArticleController {
         json!({ "id": id, "doubled": doubled[0] })
     }
 
+    #[public]
     #[post("/", status = 201)]
     pub async fn store() {
         // Tipe kembalian dihilangkan -> otomatis menjadi Reply
         json!({ "created": true })
     }
 
+    #[public]
     #[delete("/{id}", status = 204)]
     pub async fn destroy(id: i64) -> Reply {
         assert!(id > 0);

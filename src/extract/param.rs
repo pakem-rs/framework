@@ -182,8 +182,7 @@ mod tests {
         let app = Router::new().route(
             "/spj/{token}",
             get(|Param(token): Param<String>| async move {
-                let decoded = Param(token).token_or_raw();
-                decoded
+                Param(token).token_or_raw()
             }),
         );
 

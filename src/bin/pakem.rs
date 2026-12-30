@@ -553,7 +553,7 @@ fn handle_make_module(feature: &str, mode: &str, force: bool) -> Result<(), Stri
             ("mod.rs", format!("//! Modul atomik `{snake}` (Metode B — `PakemData`).\n\npub mod controller;\npub mod dto;\npub mod service;\n")),
             ("dto.rs", format!("use serde::Serialize;\n\n#[derive(Debug, Serialize)]\npub struct {pascal}ResponseDto {{\n    pub total_item: usize,\n    pub status: &'static str,\n}}\n")),
             ("controller.rs", format!("use super::dto::{pascal}ResponseDto;\nuse super::service;\nuse pakem::prelude::*;\n\npub async fn store(req: Request, payload: JsonValue) -> PakemResult<Response> {{\n    let data = PakemData::from(payload);\n    let total_item = service::process_dynamic(req.db(), &data).await?;\n    Ok(Json({pascal}ResponseDto {{ total_item, status: \"ok\" }}).into_response())\n}}\n")),
-            ("service.rs", format!("use pakem::prelude::*;\n\npub async fn process_dynamic(_db: &DatabasePool, data: &PakemData) -> PakemResult<usize> {{\n    let mut total = 0usize;\n    for batch in data.raw_chunks(\"items\", 50) {{\n        total += batch.len();\n    }}\n    Ok(total)\n}}\n")),
+            ("service.rs", "use pakem::prelude::*;\n\npub async fn process_dynamic(_db: &DatabasePool, data: &PakemData) -> PakemResult<usize> {\n    let mut total = 0usize;\n    for batch in data.raw_chunks(\"items\", 50) {\n        total += batch.len();\n    }\n    Ok(total)\n}\n".to_string()),
         ]
     };
 

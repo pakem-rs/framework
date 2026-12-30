@@ -184,7 +184,7 @@ mod tests {
         assert_eq!(empty.next_number("nomor_urut"), 1);
         assert_eq!(empty.sum_decimal("nilai"), Decimal::ZERO);
 
-        let rows = vec![
+        let rows = [
             Row::from(json!({"nomor_urut": "SPJ-0005", "kode": "K1", "qty": 2, "nilai": "100.25", "kategori": "A"})),
             Row::from(json!({"nomor_urut": null, "kode": null, "qty": "3", "nilai": 50.75, "kategori": "B"})),
             Row::from(json!({"nomor_urut": "tanpa-angka", "kode": 123, "qty": "bukan", "nilai": "bad"})),

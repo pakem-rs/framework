@@ -183,7 +183,7 @@ pub fn build_assets(opts: &AssetBuildOptions) -> Result<AssetBuildSummary, Strin
         let sha256_digest = Sha256::digest(&data);
         let hash12 = hex_lower_12(&sha256_digest);
         let sha384_digest = Sha384::digest(&data);
-        let integrity = format!("sha384-{}", b64_encode(&sha384_digest));
+        let integrity = format!("sha384-{}", b64_encode(sha384_digest));
 
         let stem = full_path
             .file_stem()

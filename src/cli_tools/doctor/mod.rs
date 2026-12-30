@@ -274,12 +274,7 @@ pub fn format_compact(report: &DoctorReport) -> String {
 
 pub fn format_human(report: &DoctorReport) -> String {
     let mut out = String::new();
-    let _ = writeln!(
-        out,
-        "{} ({})",
-        "🩺 Pakem Doctor",
-        report.project_root
-    );
+    let _ = writeln!(out, "🩺 Pakem Doctor ({})", report.project_root);
     if report.diagnostics.is_empty() {
         let _ = writeln!(
             out,

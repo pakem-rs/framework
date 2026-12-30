@@ -139,11 +139,7 @@ pub fn is_denylisted(rel: &Path) -> bool {
         }
     }
 
-    if file_name.contains(".db-") || file_name.contains(".sqlite-") {
-        return true;
-    }
-
-    false
+    file_name.contains(".db-") || file_name.contains(".sqlite-")
 }
 
 #[derive(Debug, Clone, Serialize)]

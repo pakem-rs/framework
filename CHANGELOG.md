@@ -4,6 +4,18 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0] - 2026-12-30
+
+### ✨ `PaginationView`, SSR Partial Negotiation, & Dev Disk Hot-Reload (GitHub Issue #29)
+- **`PaginationView<T>` (`src/support/pagination.rs`, `src/support/mod.rs`, `src/lib.rs`)**:
+  - Menambahkan helper presentasi paginasi independen dari `pakem-orm` (`From<LengthAwarePaginator<T>>`, `with_window`, `with_info_text`, tahan `total == 0`, `per_page == 0`, dan halaman di luar rentang) serta mengekspornya di `pakem::prelude`.
+- **Negosiasi SSR Partial & `PAKEM_AJAX_JS` (`src/core/request.rs`, `src/core/view.rs`)**:
+  - Menambahkan `is_partial()` (`X-Pakem-Partial: 1`, `HX-Request: true`, `?partial=1`), `fragment()` (`X-Pakem-Fragment`, `?fragment=...`), `BoundViewBuilder::fragment`, `ViewEngine::render_with_fragment`, `ViewEngine::render_with_session_fragment`, dan konstanta `PAKEM_AJAX_JS` (`window.PakemAjax.swap`).
+- **Hot-Reload Disk Mode `Development` (`src/core/view.rs`)**:
+  - Menambahkan `DevDiskResolver` dan `ViewEngine::with_views_dir` untuk membaca ulang template terbaru (termasuk layout/partial transitif) hanya saat `CacheMode::Development`, tanpa I/O disk di `Production`, serta dilengkapi proteksi *path traversal*.
+- **Penyelarasan Dependensi**: Memperbarui constraint `pakem-orm` ke `0.9.0` dan `pakem-blade` ke `1.6.0`.
+- **Pengujian (`tests/issue29_view_hot_reload_test.rs`)**: Menambahkan uji integrasi `DevDiskResolver`, proteksi traversal, dan fragment rendering.
+
 ## [1.16.0] - 2026-12-30
 
 ### ✨ Migrasi Tooling Proyek ke `pakem` CLI Internal (`feature = "cli"`)

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://crates.io/crates/pakem"><img src="https://img.shields.io/crates/v/pakem.svg" alt="Crates.io Version"></a>
   <a href="https://docs.rs/pakem"><img src="https://img.shields.io/docsrs/pakem.svg" alt="Docs.rs"></a>
-  <a href="https://crates.io/crates/canting"><img src="https://img.shields.io/badge/CLI-canting%20v1.8.0-ec4899.svg" alt="Canting CLI"></a>
+  <a href="https://crates.io/crates/canting"><img src="https://img.shields.io/badge/CLI-canting%20v1.11.1-ec4899.svg" alt="Canting CLI"></a>
   <a href="./STABILITY.md"><img src="https://img.shields.io/badge/MSRV-Rust%201.85-DEA584.svg" alt="MSRV Rust 1.85"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981.svg" alt="License"></a>
 </p>
@@ -42,14 +42,14 @@ Aplikasi berjalan di **`http://127.0.0.1:8000`**. Untuk konfigurasi `.env`, data
 
 ---
 
-## 🛡️ Status Stabilitas & Kompatibilitas (`v1.12.0`)
+## 🛡️ Status Stabilitas & Kompatibilitas (`v1.17.0`)
 
 - **MSRV Resmi:** **Rust `1.85`** (`edition = "2024"`) pada seluruh crate inti (`pakem`, `pakem-orm`, `pakem-derive`, `pakem-blade`, `canting`, `indonesian-script`).
 - **Ringkasan Tier Modul** (detail lengkap di [STABILITY.md](./STABILITY.md)):
   - **Stable:** `pakem::core::{router, request, response, http}`, `pakem::config`, `pakem-orm` core (`SQLite`, `PostgreSQL`, `MySQL`), `pakem-blade` & `pakem::assets`, `canting` (`new`, `manifest`, `doctor`).
   - **Beta:** `pakem-orm` dialek **MSSQL / Tiberius**, `pakem::storage` / `PakemMultipart`, `pakem::core::auth`, `pakem::testing` (khusus `[dev-dependencies]`), `pakem::core::monitor`.
   - **Experimental:** `pakem::core::wasm`, `pakem::tinker`, `pakem-live`, `pakem::core::queue` & `scheduler`, `indonesian-script`, serta `any-fallback` (_deprecated_).
-- **Matriks Kompatibilitas:** Lihat [compat.toml](./compat.toml) (lini rilis `1.12`).
+- **Matriks Kompatibilitas:** Lihat [compat.toml](./compat.toml) (lini rilis `1.17`).
 
 ---
 

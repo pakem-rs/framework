@@ -1,6 +1,6 @@
 # 🛡️ Kebijakan Stabilitas Modul, MSRV & API Publik Pakem (`STABILITY.md`)
 
-> 🌐 **Summary (English):** This document defines Pakem Framework's stability tiers (`Stable`, `Beta`, `Experimental`), Minimum Supported Rust Version (**MSRV: Rust `1.85`**, `edition = "2024"`), deprecation policy, and third-party re-export guarantees for `pakem` **1.x** (`v1.12.0`).
+> 🌐 **Summary (English):** This document defines Pakem Framework's stability tiers (`Stable`, `Beta`, `Experimental`), Minimum Supported Rust Version (**MSRV: Rust `1.85`**, `edition = "2024"`), deprecation policy, and third-party re-export guarantees for `pakem` **1.x** (`v1.17.0`).
 
 ---
 
@@ -9,10 +9,10 @@
 | Tingkat (*Tier*) | Jaminan SemVer | Arti untuk Aplikasi Produksi (On-Premise & Cloud) |
 | :--- | :--- | :--- |
 | **Stable** | Breaking change hanya di versi major (`2.0`) | Aman untuk sistem produksi; penghapusan API didahului peringatan `#[deprecated]` minimal 1 versi minor sebelumnya |
-| **Beta** | API dapat disesuaikan di versi minor (`1.x`) dengan catatan migrasi | Layak pakai dengan versi tersemat (`=1.12.0`); sedang aktif diuji pada aplikasi nyata (*dogfooding*) |
+| **Beta** | API dapat disesuaikan di versi minor (`1.x`) dengan catatan migrasi | Layak pakai dengan versi tersemat (`=1.17.0`); sedang aktif diuji pada aplikasi nyata (*dogfooding*) |
 | **Experimental** | Dapat berubah atau dihapus tanpa pemberitahuan panjang | Hanya lewat feature flag opt-in; **tidak disarankan** untuk data produksi kritis |
 
-### Matriks Klasifikasi Modul (`pakem v1.12.0`)
+### Matriks Klasifikasi Modul (`pakem v1.17.0`)
 
 | Modul / Komponen | Tingkat | Catatan Operasional |
 | :--- | :--- | :--- |

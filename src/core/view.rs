@@ -4,6 +4,101 @@ use std::sync::{Arc, LazyLock, RwLock};
 pub use crate::core::blade::{BladeContext, BladeEngine};
 use crate::core::blade::cache::{CacheMode, TemplateCache};
 use crate::core::blade::lexer::BladeErrorKind;
+use crate::core::blade::renderer::{RenderOptions, TemplateResolver, render_cached_with_options};
+use std::borrow::Cow;
+use std::path::PathBuf;
+
+/// Helper JS ringan (`PakemAjax.swap`) untuk progressive enhancement SSR partial
+/// tanpa runtime eksternal dan tanpa duplikasi event listener.
+pub const PAKEM_AJAX_JS: &str = r#"window.PakemAjax = window.PakemAjax || (function () {
+  async function swap(opts) {
+    const target = typeof opts.target === 'string' ? document.querySelector(opts.target) : opts.target;
+    if (!target || !opts.url) return;
+    const url = new URL(opts.url, window.location.origin);
+    if (opts.params) {
+      Object.entries(opts.params).forEach(([k, v]) => {
+        if (v === null || v === undefined || v === '') url.searchParams.delete(k);
+        else url.searchParams.set(k, String(v));
+      });
+    }
+    target.setAttribute('data-pakem-loading', '1');
+    target.setAttribute('aria-busy', 'true');
+    try {
+      const headers = { 'X-Pakem-Partial': '1' };
+      if (opts.fragment) headers['X-Pakem-Fragment'] = opts.fragment;
+      const res = await fetch(url.toString(), { headers, credentials: 'same-origin' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      target.innerHTML = await res.text();
+      if (opts.pushUrl !== false) window.history.replaceState({}, '', url.toString());
+    } catch (err) {
+      target.setAttribute('data-pakem-error', err.message || 'Gagal memuat');
+      if (typeof opts.onError === 'function') opts.onError(err);
+    } finally {
+      target.removeAttribute('data-pakem-loading');
+      target.removeAttribute('aria-busy');
+    }
+  }
+  return { swap };
+})();"#;
+
+/// Resolver template untuk `CacheMode::Development`: membaca ulang file terbaru dari disk
+/// bila `views_dir` tersedia, dan fallback ke template in-memory pada `BladeEngine`.
+struct DevDiskResolver<'a> {
+    engine: &'a BladeEngine,
+    views_dir: Option<&'a PathBuf>,
+}
+
+impl<'a> DevDiskResolver<'a> {
+    fn read_from_disk(&self, name: &str) -> Option<String> {
+        let base = self.views_dir?;
+        let trimmed = name.trim();
+        if trimmed.is_empty()
+            || trimmed.starts_with('/')
+            || trimmed.starts_with('\\')
+            || trimmed.contains("..")
+            || (trimmed.len() >= 2 && trimmed.as_bytes()[1] == b':')
+        {
+            return None;
+        }
+        let normalized = trimmed.replace('\\', "/");
+        let dot_path = normalized.replace('.', "/");
+        let candidates = [
+            base.join(&normalized),
+            base.join(format!("{}.blade.rs", dot_path)),
+            base.join(format!("{}.blade", dot_path)),
+            base.join(format!("{}.html", dot_path)),
+            base.join(format!("{}.blade.rs", normalized)),
+        ];
+        for path in &candidates {
+            if path.is_file() {
+                if let Ok(content) = std::fs::read_to_string(path) {
+                    return Some(content);
+                }
+            }
+        }
+        None
+    }
+}
+
+impl<'a> TemplateResolver for DevDiskResolver<'a> {
+    fn resolve(&self, name: &str) -> Option<Cow<'_, str>> {
+        if let Some(fresh) = self.read_from_disk(name) {
+            return Some(Cow::Owned(fresh));
+        }
+        if let Some(mem) = self.engine.templates.get(name) {
+            return Some(Cow::Borrowed(mem.as_str()));
+        }
+        let dot_key = name.replace('/', ".");
+        if let Some(mem) = self.engine.templates.get(&dot_key) {
+            return Some(Cow::Borrowed(mem.as_str()));
+        }
+        let with_ext = format!("{}.blade.rs", name);
+        if let Some(mem) = self.engine.templates.get(&with_ext) {
+            return Some(Cow::Borrowed(mem.as_str()));
+        }
+        None
+    }
+}
 
 type ViewComposerCallback = Arc<dyn Fn(&crate::core::request::Request, &mut BladeContext) + Send + Sync>;
 
@@ -24,6 +119,7 @@ thread_local! {
 pub struct ViewEngine {
     inner: Arc<BladeEngine>,
     template_cache: Arc<TemplateCache>,
+    views_dir: Option<PathBuf>,
     pub lang: Option<Arc<crate::core::i18n::LangManager>>,
 }
 
@@ -42,6 +138,7 @@ impl ViewEngine {
         Self {
             inner: Arc::new(engine),
             template_cache: Arc::new(TemplateCache::new(mode)),
+            views_dir: Some(PathBuf::from("resources/views")),
             lang,
         }
     }
@@ -51,16 +148,66 @@ impl ViewEngine {
         Self {
             inner: Arc::new(engine),
             template_cache: Arc::new(TemplateCache::new(CacheMode::Development)),
+            views_dir: None,
             lang,
         }
     }
 
+    /// Atur direktori views untuk hot-reload pada `CacheMode::Development`.
+    pub fn with_views_dir(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.views_dir = Some(dir.into());
+        self
+    }
+
     /// Render template dengan context data melalui `TemplateCache` V2.
     pub fn render(&self, template_name: &str, context: &BladeContext) -> String {
-        match self
-            .inner
-            .render_cached_v2(template_name, &self.template_cache, context)
+        self.render_with_fragment(template_name, context, None)
+    }
+
+    /// Render template (atau fragmen tertentu bila `fragment` diset) melalui `TemplateCache` V2.
+    pub fn render_with_fragment(
+        &self,
+        template_name: &str,
+        context: &BladeContext,
+        fragment: Option<&str>,
+    ) -> String {
+        let options = RenderOptions {
+            escape_html: true,
+            fragment,
+        };
+        let result = if self.template_cache.mode() == CacheMode::Development
+            && self.views_dir.is_some()
         {
+            let resolver = DevDiskResolver {
+                engine: &self.inner,
+                views_dir: self.views_dir.as_ref(),
+            };
+            render_cached_with_options(
+                &self.inner,
+                template_name,
+                &self.template_cache,
+                context,
+                &resolver,
+                options,
+            )
+        } else if fragment.is_some() {
+            let resolver = DevDiskResolver {
+                engine: &self.inner,
+                views_dir: None,
+            };
+            render_cached_with_options(
+                &self.inner,
+                template_name,
+                &self.template_cache,
+                context,
+                &resolver,
+                options,
+            )
+        } else {
+            self.inner
+                .render_cached_v2(template_name, &self.template_cache, context)
+        };
+        match result {
             Ok(html) => html,
             Err(e) if e.kind == BladeErrorKind::TemplateNotFound => {
                 self.inner.render(template_name, context)
@@ -78,9 +225,22 @@ impl ViewEngine {
     pub async fn render_with_session(
         &self,
         template_name: &str,
+        context: BladeContext,
+        session: &tower_sessions::Session,
+        locale: Option<String>,
+    ) -> String {
+        self.render_with_session_fragment(template_name, context, session, locale, None)
+            .await
+    }
+
+    /// Render template (atau fragmen SSR partial bila `fragment` diset) dengan Session, Flash, dan Errors.
+    pub async fn render_with_session_fragment(
+        &self,
+        template_name: &str,
         mut context: BladeContext,
         session: &tower_sessions::Session,
         locale: Option<String>,
+        fragment: Option<&str>,
     ) -> String {
         fn insert_default<T: serde::Serialize>(ctx: &mut BladeContext, key: &str, val: T) {
             if !ctx.contains_key(key) {
@@ -149,7 +309,7 @@ impl ViewEngine {
             let _ = session.remove::<serde_json::Value>("_old").await;
         }
 
-        self.render(template_name, &context)
+        self.render_with_fragment(template_name, &context, fragment)
     }
 }
 
@@ -320,6 +480,7 @@ pub struct BoundViewBuilder {
     state: crate::core::application::AppState,
     token: axum_csrf::CsrfToken,
     locale: Option<String>,
+    fragment: Option<String>,
 }
 
 impl BoundViewBuilder {
@@ -337,7 +498,17 @@ impl BoundViewBuilder {
             state: req.state.clone(),
             token: req.token.clone(),
             locale,
+            fragment: None,
         }
+    }
+
+    /// Hanya merender fragmen Blade tertentu (berguna untuk SSR partial via `req.is_partial()`).
+    pub fn fragment(mut self, name: &str) -> Self {
+        let trimmed = name.trim();
+        if !trimmed.is_empty() {
+            self.fragment = Some(trimmed.to_string());
+        }
+        self
     }
 
     /// Menambahkan data ke dalam context template
@@ -388,7 +559,13 @@ impl BoundViewBuilder {
         let html = self
             .state
             .view
-            .render_with_session(&self.template, self.context, &self.session, self.locale)
+            .render_with_session_fragment(
+                &self.template,
+                self.context,
+                &self.session,
+                self.locale,
+                self.fragment.as_deref(),
+            )
             .await;
         Ok(ViewResponse {
             html,

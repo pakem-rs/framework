@@ -170,8 +170,9 @@ pub mod prelude {
     #[cfg(feature = "http-client")]
     pub use crate::core::ai::Ai;
     pub use crate::support::{
-        Field, PakemDate, PakemDateStrExt, PakemDateTime, PakemF64Ext, PakemList, PakemListExt,
-        PakemOptionDateStrExt, PakemOptionF64Ext, PakemOptionStrExt, PakemResultExt, PakemStrExt,
+        Field, PaginationView, PakemDate, PakemDateStrExt, PakemDateTime, PakemF64Ext, PakemList,
+        PakemListExt, PakemOptionDateStrExt, PakemOptionF64Ext, PakemOptionStrExt, PakemResultExt,
+        PakemStrExt,
     };
     pub use crate::{distinct_by, group_by, join_by, key_by, pluck, sum_by};
     pub use async_trait;
@@ -220,8 +221,9 @@ pub mod __private {
     pub use crate::view_composer::{ComposerFut, ViewComposerEntry};
     pub use crate::database;
     pub use crate::support::{
-        Field, PakemDate, PakemDateStrExt, PakemDateTime, PakemF64Ext, PakemList, PakemListExt,
-        PakemOptionDateStrExt, PakemOptionF64Ext, PakemOptionStrExt, PakemResultExt, PakemStrExt,
+        Field, PaginationView, PakemDate, PakemDateStrExt, PakemDateTime, PakemF64Ext, PakemList,
+        PakemListExt, PakemOptionDateStrExt, PakemOptionF64Ext, PakemOptionStrExt, PakemResultExt,
+        PakemStrExt,
     };
     pub use crate::{distinct_by, group_by, join_by, key_by, pluck, sum_by};
     pub use async_trait;

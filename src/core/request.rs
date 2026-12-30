@@ -233,6 +233,43 @@ impl ApiRequest {
         (self.page(), self.per_page(10))
     }
 
+    /// Bernilai `true` bila request meminta render *SSR partial* melalui header
+    /// `X-Pakem-Partial: 1`, `HX-Request: true`, atau query `?partial=1`.
+    ///
+    /// Returns `true` when the request asks for an SSR partial via `X-Pakem-Partial: 1`,
+    /// `HX-Request: true`, or `?partial=1`.
+    pub fn is_partial(&self) -> bool {
+        if let Some(val) = self.headers.get("x-pakem-partial").and_then(|v| v.to_str().ok()) {
+            if val == "1" || val.eq_ignore_ascii_case("true") {
+                return true;
+            }
+        }
+        if let Some(val) = self.headers.get("hx-request").and_then(|v| v.to_str().ok()) {
+            if val.eq_ignore_ascii_case("true") {
+                return true;
+            }
+        }
+        self.query_val("partial")
+            .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+    }
+
+    /// Mengambil nama fragmen Blade yang diminta lewat header `X-Pakem-Fragment`
+    /// atau query `?fragment=...`.
+    ///
+    /// Returns the requested Blade fragment name from `X-Pakem-Fragment` or `?fragment=...`.
+    pub fn fragment(&self) -> Option<String> {
+        if let Some(val) = self.headers.get("x-pakem-fragment").and_then(|v| v.to_str().ok()) {
+            let trimmed = val.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
+            }
+        }
+        self.query_val("fragment").and_then(|v| {
+            let trimmed = v.trim();
+            (!trimmed.is_empty()).then(|| trimmed.to_string())
+        })
+    }
+
     pub fn query<T: serde::de::DeserializeOwned>(&self) -> Result<T, AppError> {
         deserialize_query(&self.uri)
     }
@@ -804,6 +841,43 @@ impl Request {
     /// Default per_page adalah 10 jika tidak ditentukan di URL (?page=1&per_page=10).
     pub fn pagination(&self) -> (usize, usize) {
         (self.page(), self.per_page(10))
+    }
+
+    /// Bernilai `true` bila request meminta render *SSR partial* melalui header
+    /// `X-Pakem-Partial: 1`, `HX-Request: true`, atau query `?partial=1`.
+    ///
+    /// Returns `true` when the request asks for an SSR partial via `X-Pakem-Partial: 1`,
+    /// `HX-Request: true`, or `?partial=1`.
+    pub fn is_partial(&self) -> bool {
+        if let Some(val) = self.headers.get("x-pakem-partial").and_then(|v| v.to_str().ok()) {
+            if val == "1" || val.eq_ignore_ascii_case("true") {
+                return true;
+            }
+        }
+        if let Some(val) = self.headers.get("hx-request").and_then(|v| v.to_str().ok()) {
+            if val.eq_ignore_ascii_case("true") {
+                return true;
+            }
+        }
+        self.query_val("partial")
+            .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+    }
+
+    /// Mengambil nama fragmen Blade yang diminta lewat header `X-Pakem-Fragment`
+    /// atau query `?fragment=...`.
+    ///
+    /// Returns the requested Blade fragment name from `X-Pakem-Fragment` or `?fragment=...`.
+    pub fn fragment(&self) -> Option<String> {
+        if let Some(val) = self.headers.get("x-pakem-fragment").and_then(|v| v.to_str().ok()) {
+            let trimmed = val.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
+            }
+        }
+        self.query_val("fragment").and_then(|v| {
+            let trimmed = v.trim();
+            (!trimmed.is_empty()).then(|| trimmed.to_string())
+        })
     }
 
     /// Deserialize seluruh query string ke dalam struct bertipe T.

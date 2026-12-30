@@ -46,11 +46,13 @@ pub struct Wp4Controller;
 
 #[controller("/wp4/posts")]
 impl Wp4Controller {
+    #[public]
     #[post("/", status = 201)]
     pub async fn store(form: CreatePostForm) -> Reply {
         json!({ "title": form.title, "email": form.email })
     }
 
+    #[public]
     #[put("/users")]
     pub async fn update_email(form: UpdateUserEmailForm) -> Reply {
         json!({ "ok": true, "email": form.email })
@@ -61,6 +63,7 @@ pub struct Wp4WebController;
 
 #[controller("/wp4/web", web)]
 impl Wp4WebController {
+    #[public]
     #[post("/")]
     pub async fn store_web(form: UpdateUserEmailForm) -> Reply {
         json!({ "ok": true, "email": form.email })

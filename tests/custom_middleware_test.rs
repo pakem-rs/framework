@@ -321,7 +321,7 @@ async fn test_jwt_with_signature_and_pairing_guards() {
     use sha2::Sha256;
     let mut mac = Hmac::<Sha256>::new_from_slice(secret).unwrap();
     mac.update(payload);
-    let valid_sig_hex = hex::encode(mac.finalize().into_bytes());
+    let valid_sig_hex = pakem::support::hex::encode(mac.finalize().into_bytes());
 
     // Verifikasi valid
     assert!(pakem::http::middleware::verify_hmac_sha256(secret, payload, &valid_sig_hex));

@@ -77,6 +77,7 @@ pub struct Wp6Controller;
 
 #[controller("/wp6")]
 impl Wp6Controller {
+    #[public]
     #[post("/publish")]
     pub async fn publish() -> Reply {
         Wp6Service::publish_ok(AuditInput {

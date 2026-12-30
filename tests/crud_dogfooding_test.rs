@@ -7,7 +7,7 @@ use pakem::core::validation::ValidatedJson;
 use pakem::prelude::*;
 use pakem::testing::TestApp;
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 use tower::ServiceExt;
 use validator::Validate;
 

@@ -54,3 +54,25 @@
 - Re-export yang sudah ada di `1.x` **tidak dihapus** di `1.x` agar kompatibilitas mundur tetap terjaga.
 - Pembaruan versi major pada dependensi pihak ketiga tersebut (misal `axum` atau `sqlx`) dapat memerlukan kenaikan versi major Pakem (`2.0`).
 - Untuk fitur dan modul baru, Pakem mengutamakan **wrapper milik Pakem sendiri** (seperti `PakemResult`, `DatabasePool`, `Row`, `Ctx`) alih-alih mengekspos tipe crate pihak ketiga secara langsung.
+
+---
+
+## 4. Kebijakan Ritme Rilis (`Release Cadence`)
+
+Agar nomor versi tidak melompat terlalu cepat dan setiap rilis benar-benar matang (*pakem*) di lapangan, ekosistem Pakem mengikuti ritme berikut:
+
+1. **Disiplin Baseline `1.x` & `0.x`**:
+   - Crate yang sudah memasuki `1.x` (seperti `pakem v1.17.0`, `pakem-blade v1.6.0`, `pakem-derive v1.7.0`, `canting v1.11.1`) **tidak boleh di-*downgrade* atau di-*yank*** kembali ke `0.x`.
+   - Crate fondasi yang masih berkembang (seperti `pakem-orm v0.9.x`) dan crate baru tetap dimulai dari `0.x` sampai kontrak API lintas dialek/fitur lolos *dogfooding* produksi.
+2. **Batching & Kapan Bump Versi**:
+   - **Jangan bump versi untuk setiap commit atau PR kecil.** Uji lebih dulu di aplikasi nyata memakai `[patch.crates-io]` (panduan di [CONTRIBUTING.md](./CONTRIBUTING.md)).
+   - **PATCH (`x.y.Z`)**: Perbaikan bug terisolasi, keamanan, atau penyesuaian kecil tanpa mengubah kontrak API.
+   - **MINOR (`x.Y.0`)**: Kumpulan fitur/penyempurnaan dalam **1 milestone** yang sudah teruji di aplikasi nyata.
+   - **MAJOR (`X.0.0`)**: *Breaking change* pada API publik `Stable` (pada lini `0.x`, *breaking change* diperbolehkan di minor dengan catatan migrasi jelas di `CHANGELOG.md`).
+3. **Urutan Rilis Wajib**:
+   1. Pastikan perubahan lolos test lokal (`cargo test`) dan *dogfooding* di aplikasi nyata via `[patch.crates-io]`.
+   2. Perbarui `CHANGELOG.md` crate terkait terlebih dahulu, lalu bump `Cargo.toml`.
+   3. **Publish crate dependensi ke `crates.io` lebih dulu** (`pakem-derive`, `pakem-blade`, `pakem-orm`) sebelum `git push` commit bump di `framework` agar workflow CI tidak gagal mencari versi baru.
+   4. Buat commit, tag beranotasi, push ke GitHub, buat GitHub Release, lalu publish `pakem`.
+4. **Sinkronisasi Dokumentasi Ringan**:
+   - `README.md` dan portal dokumentasi diutamakan memakai badge dinamis `crates.io` atau merujuk lini (`1.x` / `0.x`) agar tidak membebani sinkronisasi lintas repo pada setiap bump patch.

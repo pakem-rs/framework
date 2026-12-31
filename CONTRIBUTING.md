@@ -15,7 +15,7 @@ Kami sangat terbuka untuk kontribusi dari developer di Indonesia dan Asia Tengga
 
 ## 2. Alur Branch, Commit & Pull Request
 
-1. **Fork & Branch**: Buat branch baru dari `main` dengan nama deskriptif, misalnya:
+1. **Fork & Branch**: Buat branch baru dari branch aktif (`1.x` untuk `framework`/`pakem-blade`/`pakem-derive`/`canting`/`pakem`, atau `0.x` untuk `pakem-orm`) dengan nama deskriptif, misalnya:
    - `fix/orm-mssql-date-bind`
    - `feat/blade-asset-helper`
    - `docs/id-quickstart`
@@ -27,8 +27,22 @@ Kami sangat terbuka untuk kontribusi dari developer di Indonesia dan Asia Tengga
      cargo check --offline --manifest-path canting/Cargo.toml
      ```
    - Jika proyek memakai CLI `canting`, jalankan `canting doctor --strict` untuk memastikan tidak ada regresi konfigurasi atau fitur terlarang.
-3. **Changelog & Versi Independen**:
-   - Setiap crate (`framework`, `pakem-orm`, `pakem-derive`, `pakem-blade`, `canting`, `pakem-live`, `indonesia-script`) memiliki `CHANGELOG.md` dan siklus SemVer masing-masing. Catat perubahan signifikan pada `CHANGELOG.md` crate terkait.
+3. **Ritme Rilis & Dogfooding (`[patch.crates-io]`)**:
+   - **Jangan bump versi** `Cargo.toml` atau publish ke `crates.io` untuk setiap perubahan kecil.
+   - Uji perubahan secara langsung di proyek nyata (misal `ebendahara`, `pk-apotik`) memakai `[patch.crates-io]`:
+     ```toml
+     # Lokal (paling cepat, tanpa commit & tanpa bump versi)
+     [patch.crates-io]
+     pakem = { path = "D:/FRAMEWORK RUST/framework_anak_pekalongan/framework" }
+     pakem-orm = { path = "D:/FRAMEWORK RUST/framework_anak_pekalongan/pakem-orm" }
+     pakem-blade = { path = "D:/FRAMEWORK RUST/framework_anak_pekalongan/pakem-blade" }
+
+     # Server staging / PC lain (kunci commit agar deterministik)
+     # pakem = { git = "https://github.com/pakem-rs/framework.git", branch = "1.x" }
+     ```
+   - Cek sumber & commit aktif kapan saja dengan `cargo tree -p pakem` atau periksa `source` di `Cargo.lock`.
+   - Setelah satu paket perbaikan/fitur lolos uji nyata, catat di `CHANGELOG.md` crate terkait dan ikuti kebijakan **Release Cadence** di [STABILITY.md](./STABILITY.md).
+   - **Urutan publish wajib:** Publish crate dependensi (`pakem-derive`, `pakem-blade`, `pakem-orm`) ke `crates.io` **lebih dulu** sebelum `git push` commit bump di `framework` agar CI langsung menemukan versinya.
 
 ---
 

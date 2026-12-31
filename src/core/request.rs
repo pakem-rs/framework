@@ -350,6 +350,16 @@ impl ApiRequest {
         resp_error(axum::http::StatusCode::NOT_FOUND, message)
     }
 
+    /// Memulai builder response binary/gambar dengan `Content-Type` tanpa menyentuh tipe `axum::` secara langsung.
+    /// Starts a fluent binary/image response builder with `Content-Type` without touching raw `axum::` types.
+    pub fn binary(
+        &self,
+        bytes: impl Into<Vec<u8>>,
+        content_type: impl Into<String>,
+    ) -> PakemBinaryResponse {
+        PakemBinaryResponse::new(bytes, content_type)
+    }
+
     pub fn bad_request(&self, message: &str) -> PakemResult {
         resp_error(axum::http::StatusCode::BAD_REQUEST, message)
     }
@@ -928,6 +938,16 @@ impl Request {
         resp_error(axum::http::StatusCode::NOT_FOUND, message)
     }
 
+    /// Memulai builder response binary/gambar dengan `Content-Type` tanpa menyentuh tipe `axum::` secara langsung.
+    /// Starts a fluent binary/image response builder with `Content-Type` without touching raw `axum::` types.
+    pub fn binary(
+        &self,
+        bytes: impl Into<Vec<u8>>,
+        content_type: impl Into<String>,
+    ) -> PakemBinaryResponse {
+        PakemBinaryResponse::new(bytes, content_type)
+    }
+
     /// Mengembalikan response JSON HTTP 400 Bad Request:
     /// `{ "success": false, "error": "..." }`
     pub fn bad_request(&self, message: &str) -> PakemResult {
@@ -1139,5 +1159,62 @@ mod tests {
             .and_then(|s| s.split('|').next())
             .unwrap_or("");
         assert!(!csrf_part.is_empty(), "CSRF token should be injected: {html}");
+    }
+}
+
+/// Builder fluent bawaan Pakem untuk response binary/gambar/file dengan header & status kustom.
+/// Pakem's built-in fluent builder for binary/image/file responses with custom headers & status.
+pub struct PakemBinaryResponse {
+    bytes: Vec<u8>,
+    content_type: String,
+    status: axum::http::StatusCode,
+    headers: Vec<(String, String)>,
+}
+
+impl PakemBinaryResponse {
+    /// Membuat `PakemBinaryResponse` baru dengan status `200 OK`.
+    pub fn new(bytes: impl Into<Vec<u8>>, content_type: impl Into<String>) -> Self {
+        Self {
+            bytes: bytes.into(),
+            content_type: content_type.into(),
+            status: axum::http::StatusCode::OK,
+            headers: Vec::new(),
+        }
+    }
+
+    /// Mengubah HTTP status code (default `200 OK`).
+    pub fn status(mut self, status: axum::http::StatusCode) -> Self {
+        self.status = status;
+        self
+    }
+
+    /// Menambah header HTTP kustom.
+    pub fn header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+        self.headers.push((name.into(), value.into()));
+        self
+    }
+
+    /// Menyetel header `Cache-Control` (mis. `"private, max-age=3600"`).
+    pub fn cache_control(self, value: impl Into<String>) -> Self {
+        self.header("cache-control", value)
+    }
+
+    /// Menyetel `Content-Disposition: attachment; filename="..."` untuk unduhan file.
+    pub fn download(self, filename: &str) -> Self {
+        let safe = filename.replace('"', "");
+        self.header("content-disposition", format!("attachment; filename=\"{}\"", safe))
+    }
+
+    /// Menyelesaikan builder menjadi `PakemResult`.
+    pub fn send(self) -> PakemResult {
+        let mut builder = axum::response::Response::builder()
+            .status(self.status)
+            .header(axum::http::header::CONTENT_TYPE, self.content_type);
+        for (k, v) in self.headers {
+            builder = builder.header(k.as_str(), v.as_str());
+        }
+        builder
+            .body(axum::body::Body::from(self.bytes))
+            .map_err(|_| crate::core::error::AppError::InternalServerError)
     }
 }

@@ -76,11 +76,13 @@ pub mod prelude {
     pub use crate::core::testing::{TestApp, TestResponse, TestRequestBuilder};
     pub use crate::http::kernel::HttpKernel;
     // axum re-exports — available in every controller via `use pakem::prelude::*`
+    pub use axum::body::Body;
     pub use axum::extract::{Path, Query, State};
+    pub use axum::http::{header, StatusCode};
     pub use axum::response::{Html, IntoResponse, Json, Response};
     pub use axum::Form;
     pub use crate::core::blade::BladeContext as Context;
-    pub use crate::core::error::{AppError, OptionExt, ServiceResult, TableQueryBuilderExt};
+    pub use crate::core::error::{AppError, OptionExt, PakemOptionRowExt, PakemRowExt, PakemRowsExt, ServiceResult, TableQueryBuilderExt};
     pub use crate::support::media::{data_url, sniff_mime, strip_ole_header};
     pub use crate::helpers::{
         date_id, date_iso, date_long, date_short, day_name, digits, digits_to_int, first_number,
@@ -89,7 +91,7 @@ pub mod prelude {
         slug, terbilang, terbilang_rupiah, thousands, today, today_wib, Number, NumberError,
         PublishStatus, RowsExt, Search, SearchMode, Zone,
     };
-    pub use crate::core::request::{ApiRequest, AppSession, ExtractDb, HttpResult, OptionalUser, PakemResult, Request, RequestLike};
+    pub use crate::core::request::{ApiRequest, AppSession, ExtractDb, HttpResult, OptionalUser, PakemBinaryResponse, PakemResult, Request, RequestLike};
     pub use crate::extract::{JsonInput, Param, QueryInput};
     pub use crate::json::PakemJsonExt;
     pub use crate::core::request_rules::{RequestValidationErrors, Rules};

@@ -564,6 +564,71 @@ impl PakemDateTime {
         )
     }
 
+    /// Menambah `secs` detik pada timestamp ini (tetap pada offset yang sama).
+    /// Adds `secs` seconds while keeping the same UTC offset.
+    #[inline]
+    pub const fn add_secs(self, secs: i64) -> Self {
+        match Self::from_unix_secs(self.to_unix_secs().saturating_add(secs), self.offset_secs) {
+            Some(dt) => dt,
+            None => self,
+        }
+    }
+
+    /// Mengurangi `secs` detik pada timestamp ini.
+    /// Subtracts `secs` seconds while keeping the same UTC offset.
+    #[inline]
+    pub const fn sub_secs(self, secs: i64) -> Self {
+        self.add_secs(secs.saturating_neg())
+    }
+
+    /// Menambah `minutes` menit pada timestamp ini.
+    /// Adds `minutes` minutes while keeping the same UTC offset.
+    #[inline]
+    pub const fn add_minutes(self, minutes: i64) -> Self {
+        self.add_secs(minutes.saturating_mul(60))
+    }
+
+    /// Mengurangi `minutes` menit pada timestamp ini.
+    /// Subtracts `minutes` minutes while keeping the same UTC offset.
+    #[inline]
+    pub const fn sub_minutes(self, minutes: i64) -> Self {
+        self.sub_secs(minutes.saturating_mul(60))
+    }
+
+    /// Menambah `hours` jam pada timestamp ini.
+    /// Adds `hours` hours while keeping the same UTC offset.
+    #[inline]
+    pub const fn add_hours(self, hours: i64) -> Self {
+        self.add_secs(hours.saturating_mul(3600))
+    }
+
+    /// Mengurangi `hours` jam pada timestamp ini.
+    /// Subtracts `hours` hours while keeping the same UTC offset.
+    #[inline]
+    pub const fn sub_hours(self, hours: i64) -> Self {
+        self.sub_secs(hours.saturating_mul(3600))
+    }
+
+    /// Menambah `days` hari pada timestamp ini.
+    /// Adds `days` days while keeping the same UTC offset.
+    #[inline]
+    pub const fn add_days(self, days: i64) -> Self {
+        self.add_secs(days.saturating_mul(SECS_PER_DAY))
+    }
+
+    /// Mengurangi `days` hari pada timestamp ini.
+    /// Subtracts `days` days while keeping the same UTC offset.
+    #[inline]
+    pub const fn sub_days(self, days: i64) -> Self {
+        self.sub_secs(days.saturating_mul(SECS_PER_DAY))
+    }
+
+    /// Selisih detik (`self - other`). / Signed difference in seconds (`self - other`).
+    #[inline]
+    pub const fn diff_secs(self, other: Self) -> i64 {
+        self.to_unix_secs().saturating_sub(other.to_unix_secs())
+    }
+
     /// Format Indonesia lengkap (`DD/MM/YYYY HH:MM:SS`).
     #[inline]
     pub fn to_dmy_hms(self) -> String {

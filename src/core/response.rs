@@ -118,6 +118,15 @@ impl Redirect {
         self
     }
 
+    /// Menambahkan satu error validasi field secara fluent tanpa membuat `HashMap` manual.
+    /// Adds a single field validation error fluently without manual `HashMap` boilerplate.
+    pub fn with_field_error(mut self, field: impl Into<String>, message: impl AsRef<str>) -> Self {
+        self.errors
+            .get_or_insert_with(std::collections::HashMap::new)
+            .insert(field.into(), message.as_ref().to_string());
+        self
+    }
+
     /// Menambahkan input lama (Old Input)
     pub fn with_input<S: Serialize>(mut self, input: S) -> Self {
         self.old_input = Some(serde_json::json!(input));
@@ -243,6 +252,13 @@ impl BoundRedirect {
     /// Menambahkan error validasi spesifik
     pub fn with_errors(mut self, errors: std::collections::HashMap<String, String>) -> Self {
         self.redirect = self.redirect.with_errors(errors);
+        self
+    }
+
+    /// Menambahkan satu error validasi field secara fluent tanpa membuat `HashMap` manual.
+    /// Adds a single field validation error fluently without manual `HashMap` boilerplate.
+    pub fn with_field_error(mut self, field: impl Into<String>, message: impl AsRef<str>) -> Self {
+        self.redirect = self.redirect.with_field_error(field, message);
         self
     }
 

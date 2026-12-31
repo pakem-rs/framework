@@ -225,6 +225,46 @@ impl TableQueryBuilderExt for crate::database::transaction::TableQueryBuilder {
     }
 }
 
+/// Extension untuk `Row` agar langsung dapat dikonversi ke struct/DTO dengan `.into_model::<T>()`.
+/// Extension for `Row` to convert directly into a typed struct/DTO via `.into_model::<T>()`.
+pub trait PakemRowExt {
+    /// Mengonversi satu baris `Row` ke struct `T` tanpa boilerplate `serde_json::from_value(r.into()).ok()`.
+    fn into_model<T: serde::de::DeserializeOwned>(self) -> Option<T>;
+}
+
+impl PakemRowExt for crate::database::row::Row {
+    fn into_model<T: serde::de::DeserializeOwned>(self) -> Option<T> {
+        let val: serde_json::Value = self.into();
+        serde_json::from_value(val).ok()
+    }
+}
+
+/// Extension untuk `Option<Row>` hasil `.first().await?` agar langsung dapat dipanggil `.into_model::<T>()`.
+/// Extension for `Option<Row>` from `.first().await?` so `.into_model::<T>()` works without `.and_then(...)`.
+pub trait PakemOptionRowExt {
+    /// Mengonversi `Option<Row>` ke `Option<T>` tanpa `.and_then(|r| serde_json::from_value(r.into()).ok())`.
+    fn into_model<T: serde::de::DeserializeOwned>(self) -> Option<T>;
+}
+
+impl PakemOptionRowExt for Option<crate::database::row::Row> {
+    fn into_model<T: serde::de::DeserializeOwned>(self) -> Option<T> {
+        self.and_then(|r| r.into_model())
+    }
+}
+
+/// Extension untuk `Vec<Row>` hasil `.get().await?` agar langsung dapat dipanggil `.into_models::<T>()`.
+/// Extension for `Vec<Row>` from `.get().await?` so `.into_models::<T>()` converts all matching rows.
+pub trait PakemRowsExt {
+    /// Mengonversi `Vec<Row>` ke `Vec<T>` (baris yang gagal deserialize dilewati aman).
+    fn into_models<T: serde::de::DeserializeOwned>(self) -> Vec<T>;
+}
+
+impl PakemRowsExt for Vec<crate::database::row::Row> {
+    fn into_models<T: serde::de::DeserializeOwned>(self) -> Vec<T> {
+        self.into_iter().filter_map(|r| r.into_model()).collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

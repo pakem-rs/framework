@@ -4,6 +4,23 @@ Semua perubahan penting pada proyek **Pakem Framework** didokumentasikan di dala
 
 Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) dan mengikuti standar [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### ✨ Ergonomi Response, Row Extension & `PakemDateTime` Arithmetic (Tanpa Bump Versi)
+- **Extension Konversi `Row` (`src/core/error.rs`, `src/lib.rs`)**:
+  - Menambahkan `PakemRowExt::into_model`, `PakemOptionRowExt::into_model`, dan `PakemRowsExt::into_models` untuk konversi `Row` / `Option<Row>` / `Vec<Row>` ke struct bertipe tanpa boilerplate `serde_json::from_value`.
+- **Fluent Binary Response Builder (`src/core/request.rs`, `src/lib.rs`)**:
+  - Menambahkan `PakemBinaryResponse` (`status`, `header`, `cache_control`, `download`, `send`) serta shortcut `Request::binary()` dan `ApiRequest::binary()`.
+- **Fluent Field Error pada Redirect (`src/core/response.rs`)**:
+  - Menambahkan `Redirect::with_field_error` dan `BoundRedirect::with_field_error` tanpa membuat `HashMap` manual.
+- **Re-export Prelude (`src/lib.rs`)**:
+  - Mengekspor ulang `axum::body::Body`, `axum::http::{header, StatusCode}`, `PakemRowExt`, `PakemOptionRowExt`, `PakemRowsExt`, dan `PakemBinaryResponse` di `pakem::prelude`.
+- **Helper Waktu Pure-`std` (`src/support/date.rs`, `src/support/time.rs`)**:
+  - Menambahkan metode aritmatika `const` pada `PakemDateTime` (`add_secs`, `sub_secs`, `add_minutes`, `sub_minutes`, `add_hours`, `sub_hours`, `add_days`, dst.).
+  - Memperbarui `pakem::support::time` ke `PakemDateTime` dengan helper `unix_timestamp`, `unix_timestamp_millis`, `now`, `now_wib`, `now_utc`, `now_dmy_hm`, `now_dmy_hms`, `minutes_ago`, `hours_ago`, dan `days_ago`.
+
+---
+
 ## [1.17.0] - 2026-12-30
 
 ### ✨ `PaginationView`, SSR Partial Negotiation, & Dev Disk Hot-Reload (GitHub Issue #29)
